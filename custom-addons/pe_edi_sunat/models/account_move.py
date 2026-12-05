@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import base64
+from urllib.parse import quote
 import logging
 
 from lxml import etree
@@ -109,7 +110,11 @@ class AccountMove(models.Model):
             xml_root = ubl_invoice_builder.build_xml_for_move(self)
             private_key, x509_cert = certificate.get_private_key_and_certificate()
             xml_signer.sign_ubl_document(xml_root, private_key, x509_cert)
-            signed_bytes = etree.tostring(xml_root, xml_declaration=True, encoding='UTF-8', standalone=False)
+            # Manual del Programador SUNAT (p. 11): con tildes o eñe el XML debe ir en ISO-8859-1
+            # y declararlo en la primera línea. La firma usa C14N, que no depende de la
+            # codificación del archivo, así que sigue siendo válida.
+            signed_bytes = (b'<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>\n'
+                            + etree.tostring(xml_root, encoding='ISO-8859-1', xml_declaration=False))
         except UserError:
             raise
         except Exception as e:  # noqa: BLE001
@@ -219,8 +224,11 @@ class AccountMove(models.Model):
         ], limit=1)
         if not attachment:
             raise UserError(self.env._("No se encontró el archivo adjunto."))
+        # Descargar con el nombre oficial SUNAT (RUC-TIPO-SERIE-NUMERO.xml) y no con el
+        # nombre técnico del campo (l10n_pe_edi_xml_file.xml): filename_field no se usaba.
+        filename = self[filename_field] or attachment.name
         return {
             'type': 'ir.actions.act_url',
-            'url': '/web/content/%d?download=true' % attachment.id,
+            'url': '/web/content/%d/%s?download=true' % (attachment.id, quote(filename)),
             'target': 'self',
         }
