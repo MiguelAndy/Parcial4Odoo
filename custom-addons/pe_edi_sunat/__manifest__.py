@@ -36,7 +36,7 @@ en Producción.
     'price': 100.0,
     'currency': 'USD',
     'images': ['static/description/banner.png'],
-    'depends': ['l10n_pe', 'l10n_latam_invoice_document', 'account_debit_note', 'account', 'mail'],
+    'depends': ['l10n_pe', 'l10n_latam_invoice_document', 'account_debit_note', 'account', 'mail', 'stock'],
     'external_dependencies': {
         'python': ['cryptography', 'OpenSSL', 'lxml', 'qrcode'],
     },

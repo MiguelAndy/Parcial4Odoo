@@ -1,5 +1,7 @@
 odoo/.git
-venv
+odoo/venv
+**/venv
+**/__pycache__
 tmp-addons
 docs
 *.md
