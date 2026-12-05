@@ -27,9 +27,14 @@
                         </setting>
                     </block>
                     <block title="Credenciales SOL (Factura / Boleta / Notas)" name="pe_edi_sol_setting_container">
+                        <!-- Odoo 19: un <setting> solo muestra con etiqueta su primer campo;
+                             la clave quedaba sin etiqueta/oculta, así que va en su propio setting. -->
                         <setting id="pe_edi_sol_setting"
-                                 help="Usuario secundario SOL habilitado para el servicio 'Envío de comprobantes'.">
+                                 help="Usuario secundario SOL habilitado para el servicio 'Envío de comprobantes' (sin el RUC). En Beta: MODDATOS.">
                             <field name="l10n_pe_edi_sol_user"/>
+                        </setting>
+                        <setting id="pe_edi_sol_password_setting"
+                                 help="Clave del usuario secundario SOL. En Beta: moddatos.">
                             <field name="l10n_pe_edi_sol_password" password="True"/>
                         </setting>
                     </block>
@@ -37,7 +42,11 @@
                         <setting id="pe_edi_gre_setting"
                                  help="Client ID/Secret generados en SUNAT Operaciones en Línea &gt; Empresas &gt; API SUNAT.">
                             <field name="l10n_pe_edi_gre_client_id"/>
+                        </setting>
+                        <setting id="pe_edi_gre_secret_setting">
                             <field name="l10n_pe_edi_gre_client_secret" password="True"/>
+                        </setting>
+                        <setting id="pe_edi_gre_url_setting">
                             <field name="l10n_pe_edi_gre_submission_url"/>
                         </setting>
                     </block>
