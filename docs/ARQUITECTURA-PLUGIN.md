@@ -136,7 +136,40 @@ Prueba en Odoo 19 con `pe_edi_sunat` migrado: empresa peruana con plan contable 
 Es decir, el plugin produce lo mismo que la implementación propia del Parcial 2 (generación desde el XSD, firma y
 envío), pero integrado al flujo de facturación de Odoo.
 
-## 7. Monolito con plugins frente a la implementación del Parcial 2
+## 7. Prueba en el despliegue del grupo (Docker, Odoo 19)
+
+Prueba hecha en el despliegue real del grupo (`docker compose`, imagen `odoo-desde-fuente:19.0-pe`,
+base `parcial4`) con los addons migrados, un certificado **de prueba autofirmado** y el ambiente
+**Beta / Homologación** de SUNAT. El certificado y la clave SOL **no** se suben al repositorio.
+
+| Flujo | Qué se hizo | Resultado |
+|---|---|---|
+| Venta en el POS (`pe_pos_edi_sunat`) | Tienda Lima → Arroz Costeño 5kg → Efectivo → Validar | Boleta **B001-00000001** generada; el ticket la muestra (plantilla migrada que lee `order.*`) |
+| Factura desde Facturación (`pe_edi_sunat`) | Cliente con RUC 20131312955, diario *Facturas*, tipo (01) Factura, IGV 18 % | **F001-00000001**, total S/ 29.50 |
+| *Generar y enviar a SUNAT* | XML UBL 2.1 → firma XMLDSig → ZIP → `sendBill` (SOAP) al ambiente beta | **Aceptado por SUNAT** (CDR recibido) |
+| Representación impresa (PDF) | *Imprimir* | PDF con **código QR**, hash de la firma y "Estado SUNAT: Aceptado por SUNAT" |
+
+Ticket del POS con la boleta electrónica:
+
+![Ticket POS B001-00000001](evidencias/01-pos-ticket-B001.png)
+
+Factura F001-00000001 aceptada por SUNAT (badge verde arriba a la derecha):
+
+![Factura F001 aceptada](evidencias/02-factura-F001-aceptada.png)
+
+Representación impresa con QR:
+
+![PDF F001 con QR](evidencias/03-pdf-F001-qr.png)
+
+### Problemas encontrados durante la prueba
+
+| # | Problema | Causa | Solución |
+|---|---|---|---|
+| 1 | El POS no dejaba validar ventas: *"No se ha podido encontrar Wkhtmltopdf en el sistema"* | La imagen Docker no instalaba wkhtmltopdf, que Odoo usa para todos los PDF | Se agregó al `Dockerfile` wkhtmltopdf 0.12.6.1 (Qt parchado) — PR #5 |
+| 2 | En la factura no aparecía el botón *Generar y enviar a SUNAT* | El botón exige el grupo `pe_edi_sunat.group_pe_edi_user` y el administrador no lo tiene por defecto | Asignar al usuario *Facturación Electrónica SUNAT → Administrador* (Ajustes → Usuarios) |
+| 3 | En *Ajustes → Facturación Electrónica SUNAT* no se ven los campos **Clave SOL** ni **Client Secret (GRE)** | En Odoo 19 los campos `password="True"` dentro de `<setting>` no se dibujan | Pendiente de corregir en la vista; para la prueba la clave se cargó directo en `res_company` |
+
+## 8. Monolito con plugins frente a la implementación del Parcial 2
 
 | | Parcial 2 (individual) | Parcial 4 (plugin en Odoo) |
 |---|---|---|
