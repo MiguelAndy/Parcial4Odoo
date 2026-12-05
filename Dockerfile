@@ -20,6 +20,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         fonts-noto-cjk curl \
     && rm -rf /var/lib/apt/lists/*
 
+# 1b) wkhtmltopdf: Odoo lo usa para generar TODOS los PDF (facturas, boletas,
+#     representación impresa con QR de pe_edi_sunat, tickets en PDF del POS).
+#     Sin él aparece: "No se ha podido encontrar Wkhtmltopdf en el sistema".
+#     Se instala la versión 0.12.6.1 con Qt parchado que recomienda Odoo,
+#     para la arquitectura de la máquina (amd64 en Windows/Intel, arm64 en Mac M1/M2).
+RUN ARCH="$(dpkg --print-architecture)" \
+    && curl -fsSL -o /tmp/wkhtmltox.deb \
+       "https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.bookworm_${ARCH}.deb" \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends /tmp/wkhtmltox.deb \
+    && rm -rf /tmp/wkhtmltox.deb /var/lib/apt/lists/*
+
 # 2) Usuario sin privilegios para correr Odoo (buena práctica)
 RUN useradd -m -d /opt/odoo -s /bin/bash odoo \
     && mkdir -p /var/lib/odoo /etc/odoo \
