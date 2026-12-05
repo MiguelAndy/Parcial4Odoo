@@ -26,7 +26,7 @@ siguiendo la documentación pública de SUNAT pero no pudo probarse en vivo por 
 Client ID/Secret; confirma con el Manual del Programador vigente la URL exacta de envío antes de usarlo
 en Producción.
     """,
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'author': "Designweblp",
     'maintainer': "Designweblp",
     'category': 'Accounting/Localizations',
