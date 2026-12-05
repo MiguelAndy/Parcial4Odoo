@@ -32,5 +32,7 @@
 
     <record id="group_pe_edi_manager" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_pe_edi_user'))]"/>
+        <!-- El administrador recibe el grupo al instalar; sin esto no ve el menú de SUNAT -->
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
 </odoo>
