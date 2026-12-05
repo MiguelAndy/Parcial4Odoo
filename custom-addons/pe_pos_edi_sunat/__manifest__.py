@@ -36,7 +36,7 @@ individualmente a SUNAT, 100% válido y sin la complejidad adicional de un resum
 a SUNAT ocurre de forma síncrona en el mismo request que cierra la venta (igual que "Facturar" en el
 POS estándar de Odoo); en una conexión muy lenta esto puede demorar unos segundos el cierre del ticket.
     """,
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'author': "Designweblp",
     'maintainer': "Designweblp",
     'category': 'Accounting/Localizations',
@@ -53,7 +53,8 @@ POS estándar de Odoo); en una conexión muy lenta esto puede demorar unos segun
     ],
     'assets': {
         'point_of_sale._assets_pos': [
-            'pe_pos_edi_sunat/static/src/js/**/*',
+            # Odoo 19: el ticket lee los campos directamente de la orden (order.*),
+            # ya no existe export_for_printing, así que no hace falta parche JS.
             'pe_pos_edi_sunat/static/src/xml/**/*',
         ],
     },
