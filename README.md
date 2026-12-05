@@ -218,6 +218,8 @@ Revisado contra el código de Odoo 19. Empezar por esto y después corregir lo q
    </record>
    ```
 3. **Restricciones SQL**: Odoo 19 usa `models.Constraint(...)` en lugar de la lista `_sql_constraints` (aparece en `l10n_pe_accounting_pro`). Ver ejemplos en `odoo/addons/base/models/res_groups.py`.
-4. **Instalar y leer el log** (`docker compose logs -f odoo`): corregir error por error, actualizar el módulo y repetir hasta que instale y cada menú abra sin errores.
+4. **Acciones con `target = inline`**: ese valor ya no existe en Odoo 19 (válidos: `current`, `new`, `fullscreen`, `main`). En las acciones de *Ajustes* basta con **borrar** la línea `<field name="target">inline</field>`, como hace el propio Odoo 19. Ya corregido en `pe_edi_sunat`; **pendiente en `l10n_pe_accounting_pro/views/l10n_pe_accounting_menus.xml` (Juan)**.
+5. **Dependencias que faltan en el manifiesto**: si sale `unknown comodel_name 'x.y'`, el módulo usa un modelo de otro addon que no declaró en `depends`. Ejemplo real: `pe_edi_sunat` usaba `stock.picking` sin depender de `stock` (corregido).
+6. **Instalar y leer el log** (`docker compose logs -f odoo`): corregir error por error, actualizar el módulo y repetir hasta que instale y cada menú abra sin errores.
 
 > **Consejo:** este paso es ideal para Claude Code. Abre la terminal en la carpeta `parcial4-odoo` y pídele, por ejemplo: *"Porta custom-addons/pe_edi_sunat de Odoo 18 a Odoo 19. El código de Odoo 19 está en ./odoo; úsalo como referencia. Empieza por el checklist del README."* Luego pégale los errores del log.
