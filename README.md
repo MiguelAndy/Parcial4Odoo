@@ -45,46 +45,50 @@ parcial4-odoo/
 
 ---
 
-## 3. Reparto del trabajo (en paralelo)
+## 3. Reparto del trabajo (en paralelo y en partes iguales)
 
-Cada integrante es **dueño de sus carpetas**: solo él las modifica. Así no hay conflictos al juntar.
+Los **4 migran código** (≈1 400 líneas cada uno) y cada uno tiene además **una tarea extra**. Trabajamos en **dos parejas**, una por addon grande; cada persona es **dueña de sus carpetas** y solo ella las modifica, así no hay conflictos al juntar.
 
-| # | Integrante | Rama | Dueño de |
-|---|---|---|---|
-| 1 | Miguel   | `infra/docker-addons` | `Dockerfile`, `docker-compose.yml`, `*.conf`, `README.md` |
-| 2 | [Nombre] | `port/pe_edi_sunat` | `custom-addons/pe_edi_sunat/` |
-| 3 | [Nombre] | `port/l10n_pe_accounting_pro` | `custom-addons/l10n_pe_accounting_pro/` |
-| 4 | [Nombre] | `port/pos-y-docs` | `custom-addons/pe_pos_edi_sunat/` y `docs/` |
+| # | Integrante | Rama | Migra (dueño de) | Líneas aprox. | Tarea extra |
+|---|---|---|---|---|---|
+| 1 | Miguel | `port/pe_edi_sunat` | `pe_edi_sunat/`: `__manifest__.py`, `security/`, `models/`, `views/`, `report/` | ~1 050 | Integración: revisar y fusionar los Pull Requests, prueba final con los 3 addons |
+| 2 | [Nombre] | `port/pe_edi_sunat` y `port/pe_pos_edi_sunat` | `pe_edi_sunat/tools/` (XML UBL, firma, SOAP, QR) + todo `pe_pos_edi_sunat/` | ~1 270 | `docs/ARQUITECTURA-PLUGIN.md` |
+| 3 | [Nombre] | `port/l10n_pe_accounting_pro` | `l10n_pe_accounting_pro/`: `__manifest__.py`, `security/`, `models/`, `data/` | ~1 690 | Base de datos de prueba con empresa peruana y `docs/CONFIGURACION.md` |
+| 4 | [Nombre] | `port/l10n_pe_accounting_pro` | `l10n_pe_accounting_pro/`: `views/`, `wizards/`, `report/` | ~1 560 | `docs/PRUEBAS.md`: plan de pruebas y capturas finales |
 
-### Integrante 1 – Infraestructura e integración (Miguel)
-1. Crear el repositorio con la estructura inicial (sección 5). **Es lo único que va antes que todo.**
-2. Verificar que Odoo 19 ve los addons: *Aplicaciones → Actualizar lista de aplicaciones*. Capturar el log donde salen como "incompatible version" (evidencia del problema).
-3. Crear la base de datos de prueba `parcial4` con **país Perú** y el plan contable peruano (`l10n_pe`).
-4. Revisar y fusionar (merge) los Pull Requests de los demás. **Fusionar rápido el hito M1** de la persona 2.
-5. Prueba final integrada: base de datos nueva, instalar los 3 addons y emitir una factura de prueba.
+**Parejas:** Miguel + integrante 2 comparten la rama `port/pe_edi_sunat`; integrantes 3 + 4 comparten `port/l10n_pe_accounting_pro`. Como cada uno toca carpetas distintas, basta con hacer `git pull` antes de cada `git push`. El dueño del `__manifest__.py` es el único que lo edita: si otro necesita agregar o quitar un archivo de la lista `data`, se lo pide.
 
-### Integrante 2 – Portar `pe_edi_sunat` (el módulo central)
-1. **Hito M1 (prioridad):** dejarlo **instalable** en Odoo 19 y hacer push + Pull Request en cuanto instale. Los integrantes 3 y 4 dependen de este hito.
-2. Corregir los errores que salgan al instalar y al abrir cada menú (certificado, diarios, facturas, guías, log).
-3. Prueba: crear una factura con serie `F001`, generar el XML firmado y el PDF con QR. Si se consiguen credenciales del ambiente Beta de SUNAT, probar el envío.
+### Qué hace cada uno
 
-### Integrante 3 – Portar `l10n_pe_accounting_pro` (el más grande)
-1. Desde el inicio: corregir manifiesto, grupos de seguridad y constraints (checklist de la sección 6). Esto no depende de nadie.
-2. Cuando M1 esté en `main`: traerlo (`git merge main`), instalar y corregir errores.
-3. Prueba: abrir los menús de *Contabilidad Perú* (detracciones, PLE, activos, cierre) y crear un registro en cada uno.
+**Integrante 1 – Miguel (`pe_edi_sunat`: núcleo)**
+1. **Hito M1 (prioridad):** junto con el integrante 2, dejar `pe_edi_sunat` **instalable** en Odoo 19 y fusionarlo a `main`. Los demás lo necesitan para instalar sus addons.
+2. Corregir los errores de modelos y vistas hasta que todos sus menús abran (certificado, diarios, facturas, guías, log).
+3. Extra: revisar y fusionar los Pull Requests; prueba final en una base de datos nueva con los 3 addons.
 
-### Integrante 4 – Portar `pe_pos_edi_sunat` + documentación
-1. Desde el inicio: escribir `docs/ARQUITECTURA-PLUGIN.md`: qué es un addon, el manifiesto, `depends`, `_inherit`, `addons_path`, diagrama de dependencias entre los 3 addons y el núcleo.
-2. Portar `pe_pos_edi_sunat` (es pequeño). Instalar cuando M1 esté en `main`.
-3. `docs/PRUEBAS.md`: capturas de cada addon instalado y funcionando (las que le pasen los demás + las suyas).
+**Integrante 2 – `pe_edi_sunat/tools/` + `pe_pos_edi_sunat`**
+1. Revisar y migrar `tools/` (generación del XML UBL 2.1, firma digital, envío SOAP, QR). Es Python puro, así que se puede revisar desde el inicio.
+2. Prueba con Miguel: crear una factura serie `F001`, generar el XML firmado y el PDF con QR.
+3. Después de M1: migrar `pe_pos_edi_sunat` en la rama `port/pe_pos_edi_sunat` e instalarlo.
+4. Extra: `docs/ARQUITECTURA-PLUGIN.md` (qué es un addon, manifiesto, `depends`, `_inherit`, `addons_path`, diagrama de dependencias de los 3 addons). Puede empezarlo ya.
+
+**Integrante 3 – `l10n_pe_accounting_pro`: núcleo**
+1. Desde el inicio: manifiesto, grupos de seguridad, `_sql_constraints` y modelos (checklist de la sección 6).
+2. Cuando M1 esté en `main`: `git merge main`, instalar y corregir errores de modelos y datos.
+3. Extra: crear la base de datos de prueba con empresa peruana (país Perú, RUC, diarios con series `F001`/`B001`) y documentar los pasos en `docs/CONFIGURACION.md`.
+
+**Integrante 4 – `l10n_pe_accounting_pro`: vistas, asistentes y reportes**
+1. Desde el inicio: revisar `views/`, `wizards/` y `report/` contra Odoo 19.
+2. Cuando el módulo instale: abrir cada menú de *Contabilidad Perú* y cada asistente (PLE, PLAME, detracciones, retenciones, cierre, reporte financiero) y corregir lo que falle.
+3. Extra: `docs/PRUEBAS.md` con el plan de pruebas y las capturas de los 3 addons funcionando.
 
 ### Orden de los hitos
 
 ```
-Miguel: repo inicial ─┐
-                      ├─► Todos trabajan en paralelo
-Integrante 2: M1 (pe_edi_sunat instalable) ─► merge a main ─► 3 y 4 lo traen e instalan
-                      └─► Todos: Pull Requests ─► Miguel integra ─► prueba final
+Repo inicial (listo) ─► Todos empiezan en paralelo con lo que no depende de nadie
+Miguel + Integrante 2: M1 (pe_edi_sunat instalable) ─► merge a main
+                                     ─► 3 y 4 hacen git merge main e instalan l10n_pe_accounting_pro
+                                     ─► 2 instala pe_pos_edi_sunat
+Todos: Pull Requests ─► Miguel integra ─► prueba final
 ```
 
 ---
@@ -161,10 +165,14 @@ Luego, en GitHub: **Settings → Collaborators → Add people** para los 3 integ
 git checkout main
 git pull
 git checkout -b port/pe_edi_sunat        # tu rama (tabla de la sección 3)
+# Si tu pareja ya creó la rama, en lugar de la línea anterior:
+#   git fetch
+#   git checkout port/pe_edi_sunat
 
 # Muchas veces: guardar y subir avances
-git add custom-addons/pe_edi_sunat       # solo TUS carpetas
+git add custom-addons/pe_edi_sunat/models # solo TUS carpetas
 git commit -m "pe_edi_sunat: grupos de seguridad migrados a privilegios (Odoo 19)"
+git pull                                 # trae lo que subió tu pareja
 git push -u origin port/pe_edi_sunat     # la primera vez con -u, luego solo git push
 
 # Traer lo que otros ya fusionaron en main
