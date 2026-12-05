@@ -51,32 +51,32 @@ Los **4 migran código** (≈1 400 líneas cada uno) y cada uno tiene además **
 
 | # | Integrante | Rama | Migra (dueño de) | Líneas aprox. | Tarea extra |
 |---|---|---|---|---|---|
-| 1 | Miguel | `port/pe_edi_sunat` | `pe_edi_sunat/`: `__manifest__.py`, `security/`, `models/`, `views/`, `report/` | ~1 050 | Integración: revisar y fusionar los Pull Requests, prueba final con los 3 addons |
-| 2 | [Nombre] | `port/pe_edi_sunat` y `port/pe_pos_edi_sunat` | `pe_edi_sunat/tools/` (XML UBL, firma, SOAP, QR) + todo `pe_pos_edi_sunat/` | ~1 270 | `docs/ARQUITECTURA-PLUGIN.md` |
-| 3 | [Nombre] | `port/l10n_pe_accounting_pro` | `l10n_pe_accounting_pro/`: `__manifest__.py`, `security/`, `models/`, `data/` | ~1 690 | Base de datos de prueba con empresa peruana y `docs/CONFIGURACION.md` |
-| 4 | [Nombre] | `port/l10n_pe_accounting_pro` | `l10n_pe_accounting_pro/`: `views/`, `wizards/`, `report/` | ~1 560 | `docs/PRUEBAS.md`: plan de pruebas y capturas finales |
+| 1 | Andy | `port/pe_edi_sunat` | `pe_edi_sunat/`: `__manifest__.py`, `security/`, `models/`, `views/`, `report/` | ~1 050 | Integración: revisar y fusionar los Pull Requests, prueba final con los 3 addons |
+| 2 | Lourdes | `port/pe_edi_sunat` y `port/pe_pos_edi_sunat` | `pe_edi_sunat/tools/` (XML UBL, firma, SOAP, QR) + todo `pe_pos_edi_sunat/` | ~1 270 | `docs/ARQUITECTURA-PLUGIN.md` |
+| 3 | Cristhopher | `port/l10n_pe_accounting_pro` | `l10n_pe_accounting_pro/`: `__manifest__.py`, `security/`, `models/`, `data/` | ~1 690 | Base de datos de prueba con empresa peruana y `docs/CONFIGURACION.md` |
+| 4 | Juan | `port/l10n_pe_accounting_pro` | `l10n_pe_accounting_pro/`: `views/`, `wizards/`, `report/` | ~1 560 | `docs/PRUEBAS.md`: plan de pruebas y capturas finales |
 
-**Parejas:** Miguel + integrante 2 comparten la rama `port/pe_edi_sunat`; integrantes 3 + 4 comparten `port/l10n_pe_accounting_pro`. Como cada uno toca carpetas distintas, basta con hacer `git pull` antes de cada `git push`. El dueño del `__manifest__.py` es el único que lo edita: si otro necesita agregar o quitar un archivo de la lista `data`, se lo pide.
+**Parejas:** Andy + Lourdes comparten la rama `port/pe_edi_sunat` (empiezan hoy); Cristhopher + Juan comparten `port/l10n_pe_accounting_pro`. Como cada uno toca carpetas distintas, basta con hacer `git pull` antes de cada `git push`. El dueño del `__manifest__.py` es el único que lo edita: si otro necesita agregar o quitar un archivo de la lista `data`, se lo pide.
 
 ### Qué hace cada uno
 
-**Integrante 1 – Miguel (`pe_edi_sunat`: núcleo)**
-1. **Hito M1 (prioridad):** junto con el integrante 2, dejar `pe_edi_sunat` **instalable** en Odoo 19 y fusionarlo a `main`. Los demás lo necesitan para instalar sus addons.
+**Integrante 1 – Andy (`pe_edi_sunat`: núcleo)**
+1. **Hito M1 (prioridad):** junto con Lourdes, dejar `pe_edi_sunat` **instalable** en Odoo 19 y fusionarlo a `main`. Los demás lo necesitan para instalar sus addons.
 2. Corregir los errores de modelos y vistas hasta que todos sus menús abran (certificado, diarios, facturas, guías, log).
 3. Extra: revisar y fusionar los Pull Requests; prueba final en una base de datos nueva con los 3 addons.
 
-**Integrante 2 – `pe_edi_sunat/tools/` + `pe_pos_edi_sunat`**
+**Integrante 2 – Lourdes (`pe_edi_sunat/tools/` + `pe_pos_edi_sunat`)**
 1. Revisar y migrar `tools/` (generación del XML UBL 2.1, firma digital, envío SOAP, QR). Es Python puro, así que se puede revisar desde el inicio.
-2. Prueba con Miguel: crear una factura serie `F001`, generar el XML firmado y el PDF con QR.
+2. Prueba con Andy: crear una factura serie `F001`, generar el XML firmado y el PDF con QR.
 3. Después de M1: migrar `pe_pos_edi_sunat` en la rama `port/pe_pos_edi_sunat` e instalarlo.
 4. Extra: `docs/ARQUITECTURA-PLUGIN.md` (qué es un addon, manifiesto, `depends`, `_inherit`, `addons_path`, diagrama de dependencias de los 3 addons). Puede empezarlo ya.
 
-**Integrante 3 – `l10n_pe_accounting_pro`: núcleo**
+**Integrante 3 – Cristhopher (`l10n_pe_accounting_pro`: núcleo)**
 1. Desde el inicio: manifiesto, grupos de seguridad, `_sql_constraints` y modelos (checklist de la sección 6).
 2. Cuando M1 esté en `main`: `git merge main`, instalar y corregir errores de modelos y datos.
 3. Extra: crear la base de datos de prueba con empresa peruana (país Perú, RUC, diarios con series `F001`/`B001`) y documentar los pasos en `docs/CONFIGURACION.md`.
 
-**Integrante 4 – `l10n_pe_accounting_pro`: vistas, asistentes y reportes**
+**Integrante 4 – Juan (`l10n_pe_accounting_pro`: vistas, asistentes y reportes)**
 1. Desde el inicio: revisar `views/`, `wizards/` y `report/` contra Odoo 19.
 2. Cuando el módulo instale: abrir cada menú de *Contabilidad Perú* y cada asistente (PLE, PLAME, detracciones, retenciones, cierre, reporte financiero) y corregir lo que falle.
 3. Extra: `docs/PRUEBAS.md` con el plan de pruebas y las capturas de los 3 addons funcionando.
@@ -85,10 +85,10 @@ Los **4 migran código** (≈1 400 líneas cada uno) y cada uno tiene además **
 
 ```
 Repo inicial (listo) ─► Todos empiezan en paralelo con lo que no depende de nadie
-Miguel + Integrante 2: M1 (pe_edi_sunat instalable) ─► merge a main
-                                     ─► 3 y 4 hacen git merge main e instalan l10n_pe_accounting_pro
-                                     ─► 2 instala pe_pos_edi_sunat
-Todos: Pull Requests ─► Miguel integra ─► prueba final
+Andy + Lourdes: M1 (pe_edi_sunat instalable) ─► merge a main
+                                     ─► Cristhopher y Juan hacen git merge main e instalan l10n_pe_accounting_pro
+                                     ─► Lourdes instala pe_pos_edi_sunat
+Todos: Pull Requests ─► Andy integra ─► prueba final
 ```
 
 ---
@@ -129,7 +129,7 @@ Gracias al volumen `./custom-addons:/mnt/extra-addons`, lo que editas en tu carp
 
 ## 5. Git: cómo trabajamos
 
-### Crear el repositorio (solo Miguel, una vez)
+### Crear el repositorio (solo Andy, una vez — ya hecho)
 
 ```powershell
 cd "$HOME\Documents\parcial4-odoo"
@@ -182,7 +182,7 @@ git checkout port/pe_edi_sunat
 git merge main
 ```
 
-Cuando una parte funcione: en GitHub, **Compare & pull request** (base: `main`). Miguel revisa y fusiona.
+Cuando una parte funcione: en GitHub, **Compare & pull request** (base: `main`). Andy revisa y fusiona.
 
 **Reglas para no chocar:**
 - Toca solo las carpetas de las que eres dueño. Si necesitas un cambio en otra, pídeselo al dueño.
