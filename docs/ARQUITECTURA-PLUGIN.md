@@ -166,7 +166,7 @@ Representación impresa con QR:
 | # | Problema | Causa | Solución |
 |---|---|---|---|
 | 1 | El POS no dejaba validar ventas: *"No se ha podido encontrar Wkhtmltopdf en el sistema"* | La imagen Docker no instalaba wkhtmltopdf, que Odoo usa para todos los PDF | Se agregó al `Dockerfile` wkhtmltopdf 0.12.6.1 (Qt parchado) — PR #5 |
-| 2 | En la factura no aparecía el botón *Generar y enviar a SUNAT* | El botón exige el grupo `pe_edi_sunat.group_pe_edi_user` y el administrador no lo tiene por defecto | Asignar al usuario *Facturación Electrónica SUNAT → Administrador* (Ajustes → Usuarios) |
+| 2 | En la factura no aparecía el botón *Generar y enviar a SUNAT* | El botón exige el grupo `pe_edi_sunat.group_pe_edi_user` y el administrador no lo tiene por defecto | Para la prueba se asignó a mano (Ajustes → Usuarios → *Facturación Electrónica SUNAT → Administrador*). **Corregido** en `pe_edi_sunat` por el PR #4 (el administrador recibe el grupo al instalar) |
 | 3 | En *Ajustes → Facturación Electrónica SUNAT* no se ven los campos **Clave SOL** ni **Client Secret (GRE)** | En Odoo 19 los campos `password="True"` dentro de `<setting>` no se dibujan | Pendiente de corregir en la vista; para la prueba la clave se cargó directo en `res_company` |
 
 ## 8. Monolito con plugins frente a la implementación del Parcial 2
