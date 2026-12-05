@@ -106,8 +106,18 @@ Y `pe_pos_edi_sunat`:
 | `cdr_parser.py` | Lee el CDR (código y descripción de respuesta) |
 | `qr_helper.py`, `numbers_to_words.py` | QR de la representación impresa y monto en letras |
 
-Por eso esta carpeta **no necesitó cambios** al migrar de Odoo 18 a 19: el cambio de versión del núcleo no la afecta.
+Por eso esta carpeta **no necesitó cambios** al migrar de Odoo 18 a 19: es Python puro, sin dependencias del ORM,
+y el cambio de versión del núcleo no la afecta. Que la parte de código de `tools/` sea pequeña no es falta de trabajo:
+se revisó archivo por archivo y el código ya era compatible, como lo prueban las facturas aceptadas por SUNAT (sección 7).
 Es la misma separación que el Parcial 2 hizo con puertos y adaptadores: la lógica de dominio queda aislada del framework.
+
+**La firma también resistió el cambio de codificación.** `xml_signer.py` calcula el *digest* y la firma sobre la
+forma **canónica** del XML (C14N, `etree.tostring(..., method='c14n')`). C14N siempre produce los mismos bytes UTF-8,
+sin importar con qué codificación se guarde después el archivo. Por eso, cuando cambiamos el XML final de UTF-8 a
+**ISO-8859-1** (lo exige el Manual del Programador de SUNAT, p. 11, si hay tildes o ñ), la firma siguió siendo válida
+sin tocar `tools/`: el cambio se hizo solo en la línea que escribe el archivo, en `models/account_move.py` y
+`models/pe_edi_despatch.py`. Se verificó serializando un XML con "Cámara de visión nocturna – diseño año 2026" en
+ISO-8859-1, releyéndolo y comparando su forma canónica: idéntica.
 
 ## 5. Migración de Odoo 18 a Odoo 19
 
@@ -120,6 +130,15 @@ Los addons se escribieron para Odoo 18. Estos son los cambios necesarios, encont
 | 3 | `security/pe_edi_groups.xml` | `res.groups` con `category_id` | `res.groups.privilege` + `privilege_id` | `Invalid field 'category_id' in 'res.groups'` |
 | 4 | `views/pe_edi_menus.xml` | `<field name="target">inline</field>` | se elimina | `Wrong value for ir.actions.act_window.target: 'inline'` |
 | 5 | `pe_pos_edi_sunat` ticket | plantilla lee `props.data.*`, armado por `PosOrder.export_for_printing()` (parche JS) | lee `order.*`; se elimina el parche JS | `export_for_printing` ya no existe en Odoo 19 y `props.data` llega vacío: el ticket no se dibuja |
+| 6 | `views/res_config_settings_views.xml` | usuario y clave SOL en el mismo `<setting>` | un `<setting>` por campo | La **clave SOL** y el *Client Secret* GRE no aparecen en Ajustes: *"Configura el usuario y clave SOL…"* al enviar |
+
+Además del cambio de versión, aparecieron **errores del addon original** (fallarían también en Odoo 18 en una base limpia):
+
+| # | Dónde | Problema | Corrección |
+|---|---|---|---|
+| 7 | `security/pe_edi_groups.xml` | Ningún usuario recibía el grupo SUNAT: el administrador no veía el menú ni el botón *Generar y enviar a SUNAT* | El grupo administrador incluye `base.user_root` y `base.user_admin` (`user_ids`) |
+| 8 | `models/account_move.py`, `models/pe_edi_despatch.py` | El XML se generaba en **UTF-8**; el Manual del Programador de SUNAT (p. 11) pide **ISO-8859-1** si hay tildes o ñ | Se escribe con `<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>`. La firma sigue válida (C14N, ver sección 4) |
+| 9 | `models/account_move.py`, `models/pe_edi_despatch.py` | *Descargar XML/CDR* bajaba `l10n_pe_edi_xml_file.xml`: la función recibía el nombre oficial pero no lo usaba | Descarga con el nombre oficial `RUC-TIPO-SERIE-NUMERO.xml` y `...-CDR.zip` |
 
 ## 6. Evidencia: el XML que genera el plugin cumple UBL 2.1
 
@@ -167,7 +186,31 @@ Representación impresa con QR:
 |---|---|---|---|
 | 1 | El POS no dejaba validar ventas: *"No se ha podido encontrar Wkhtmltopdf en el sistema"* | La imagen Docker no instalaba wkhtmltopdf, que Odoo usa para todos los PDF | Se agregó al `Dockerfile` wkhtmltopdf 0.12.6.1 (Qt parchado) — PR #5 |
 | 2 | En la factura no aparecía el botón *Generar y enviar a SUNAT* | El botón exige el grupo `pe_edi_sunat.group_pe_edi_user` y el administrador no lo tiene por defecto | Para la prueba se asignó a mano (Ajustes → Usuarios → *Facturación Electrónica SUNAT → Administrador*). **Corregido** en `pe_edi_sunat` por el PR #4 (el administrador recibe el grupo al instalar) |
-| 3 | En *Ajustes → Facturación Electrónica SUNAT* no se ven los campos **Clave SOL** ni **Client Secret (GRE)** | En Odoo 19 los campos `password="True"` dentro de `<setting>` no se dibujan | Pendiente de corregir en la vista; para la prueba la clave se cargó directo en `res_company` |
+| 3 | En *Ajustes → Facturación Electrónica SUNAT* no se ven los campos **Clave SOL** ni **Client Secret (GRE)** | En Odoo 19 un `<setting>` solo dibuja con etiqueta su primer campo; el segundo (la clave) quedaba oculto | **Corregido** en `pe_edi_sunat`: cada campo va en su propio `<setting>` (tabla de la sección 5, fila 6) |
+
+### Verificación cruzada en otra máquina (Andy): XML en ISO-8859-1
+
+La prueba se repitió en otra PC con el código ya corregido (empresa *EMPRESA DE PRUEBA PARCIAL 4 SAC*, RUC 20000000001,
+cliente con RUC 20100000009, certificado de prueba generado con `scripts/generar_certificado_prueba.py`, usuario SOL
+`MODDATOS` de SUNAT Beta). La línea de la factura lleva tildes y ñ a propósito: *"Cámara de visión nocturna – diseño año 2026"*.
+
+| Paso | Resultado |
+|---|---|
+| Factura **F001-00000003** validada | Serie tomada del diario, tipo (01) Factura, IGV 18 % |
+| *Generar y enviar a SUNAT* | **Aceptado por SUNAT**, CDR código `0` |
+| XML descargado | Primera línea `<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>`, nombre `20000000001-01-F001-00000003.xml` |
+
+Archivos en `evidencias/andy-F001-00000003/`: XML firmado, CDR y PDF con QR.
+
+![Serie F001 en el diario de ventas](evidencias/04-andy-diario-serie-F001.png)
+
+![Ajustes SUNAT: ambiente Beta, certificado y credenciales](evidencias/05-andy-ajustes-sunat.png)
+
+![Certificado de prueba validado](evidencias/06-andy-certificado-valido.png)
+
+![Factura aceptada por SUNAT](evidencias/07-andy-factura-aceptada.png)
+
+![Pestaña SUNAT: hash, CDR y QR](evidencias/08-andy-pestana-sunat.png)
 
 ## 8. Monolito con plugins frente a la implementación del Parcial 2
 
