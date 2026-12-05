@@ -1,0 +1,41 @@
+# Parcial 4 - Odoo 19 + plugins de Facturación Electrónica Perú
+# Uso:  docker compose up -d --build
+#       luego abrir http://localhost:8069
+
+services:
+  db:
+    image: postgres:16
+    container_name: odoo4-db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  odoo:
+    build: .
+    image: odoo-desde-fuente:19.0-pe
+    container_name: odoo4-app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      # Montaje en vivo de los addons: lo que edites en custom-addons/
+      # se ve en el contenedor sin reconstruir la imagen
+      # (los cambios de Python necesitan: docker compose restart odoo)
+      - ./custom-addons:/mnt/extra-addons
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  odoo-data:

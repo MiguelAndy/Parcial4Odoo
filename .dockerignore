@@ -1,0 +1,5 @@
+odoo/.git
+venv
+tmp-addons
+docs
+*.md

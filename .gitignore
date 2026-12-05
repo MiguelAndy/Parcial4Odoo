@@ -1,0 +1,22 @@
+# Código fuente de Odoo: cada integrante lo clona (ver README.md)
+odoo/
+
+# Carpeta temporal usada al copiar los addons originales
+tmp-addons/
+
+# Entorno virtual de Python
+venv/
+__pycache__/
+*.pyc
+
+# Certificados y credenciales: NUNCA subirlos
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Sistema / editores
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
