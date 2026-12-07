@@ -111,7 +111,7 @@ docker compose restart odoo
 
 | # | Hallazgo | Zona | Evidencia |
 |---|---|---|---|
-| H-1 | En PowerShell 5, `Get-Content script.py \| docker compose exec -T ...` daña tildes y eñes: se guardó *"Arroz Coste??o 5kg"*, *"Banco de la Naci??n"* y *"Tingo Mar??a"* (se corrigieron a mano). Solución: ejecutar antes `$OutputEncoding = [Console]::InputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding` | `CONFIGURACION.md` / script (Cristhopher) | [H-1](evidencias/hallazgo-tildes-script.png) |
+| H-1 | En PowerShell 5, `Get-Content script.py \| docker compose exec -T ...` daña tildes y eñes: se guardó *"Arroz Coste??o 5kg"*, *"Banco de la Naci??n"* y *"Tingo Mar??a"* (se corrigieron a mano). Solución: ejecutar antes `$OutputEncoding = [Console]::InputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding`. **✅ Corregido:** en la prueba final se vio que eso no basta (salió *"Arroz CosteÃ±o"*): PowerShell 5 también **lee** el archivo como Windows-1252. Ahora los comandos usan `Get-Content -Encoding UTF8`, el script no tiene tildes en sus cadenas (`\u00f1`) y repara los nombres dañados | `CONFIGURACION.md` / script (Cristhopher) | [H-1](evidencias/hallazgo-tildes-script.png) |
 | H-2 | Se pudo confirmar una factura **sin líneas** (F001-00000001, S/ 0.00). Su línea del PLE queda en 0 y el módulo no la actualiza si la factura se vuelve a confirmar | `models/account_move.py` (Cristhopher) | [H-2](evidencias/hallazgo-factura-sin-lineas.png) |
 | H-3 | En el diario *Facturas*, el cliente con RUC salió con tipo **(03) Boleta** y hubo que elegir (01) Factura a mano | `pe_edi_sunat` / datos de prueba | — |
 | H-4 | Retenciones y percepciones muestran el nombre técnico *l10n_pe_accounting.retention,1* en vez del número (falta `_rec_name`) | `models/` (Cristhopher) | [P48](evidencias/pruebas-P48-retencion.png) |
@@ -119,8 +119,8 @@ docker compose restart odoo
 | H-6 | Columnas en inglés: *Report Type, Name, Sign, State* (plantillas EEFF y periodos PLAME) | `models/` | [P36](evidencias/pruebas-P36-plantillas-eeff.png) |
 | H-7 | El TXT de PLAME trae valores internos (`employee`, `onp`) en vez de los códigos de las tablas de SUNAT | `wizards/` / modelos | [P52](evidencias/pruebas-P52-plame-txt.png) |
 
-El ejemplo de fila del TXT en [CONFIGURACION.md](CONFIGURACION.md) (sección 4) se generó antes de la
-corrección del PLE: hoy la fila empieza con `20261200|` y no con `202612|`.
+El ejemplo de fila del TXT en [CONFIGURACION.md](CONFIGURACION.md) (sección 4) ya está actualizado: la fila
+empieza con `20261200|` y el archivo tiene el nombre de 33 caracteres.
 
 ## 8. Limitaciones conocidas del addon (no forman parte de la migración)
 

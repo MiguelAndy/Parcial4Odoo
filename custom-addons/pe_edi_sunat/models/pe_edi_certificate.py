@@ -27,7 +27,7 @@ class PeEdiCertificate(models.Model):
 
     pfx_file = fields.Binary(string="Archivo .pfx/.p12", required=True, attachment=True)
     pfx_filename = fields.Char(string="Nombre del archivo")
-    password = fields.Char(string="Contraseña", help="Contraseña del archivo .pfx. Solo puede verla el "
+    password = fields.Char(string="Contraseña", groups="pe_edi_sunat.group_pe_edi_manager", help="Contraseña del archivo .pfx. Solo puede verla el "
                             "grupo Administrador de Facturación Electrónica.")
 
     is_test = fields.Boolean(
