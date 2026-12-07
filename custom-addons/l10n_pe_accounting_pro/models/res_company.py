@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models
+from odoo import fields, models
 
 
 class ResCompany(models.Model):
@@ -79,7 +79,6 @@ class ResCompany(models.Model):
              "Registro de Ventas (RVIE) y/o Compras (RCE). Puramente informativo: este módulo no "
              "envía nada al API de SIRE, solo genera el TXT clásico de PLE.")
 
-    @api.model
     def _l10n_pe_accounting_get_next_retention_sequence(self):
         self.ensure_one()
         if not self.l10n_pe_retention_sequence_id:
@@ -91,7 +90,6 @@ class ResCompany(models.Model):
             self.l10n_pe_retention_sequence_id = seq
         return self.l10n_pe_retention_sequence_id.next_by_id()
 
-    @api.model
     def _l10n_pe_accounting_get_next_perception_sequence(self):
         self.ensure_one()
         if not self.l10n_pe_perception_sequence_id:
