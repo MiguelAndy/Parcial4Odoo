@@ -86,6 +86,14 @@ def sign_ubl_document(xml_root, private_key, certificate, signature_id="SignSUNA
     return xml_root
 
 
+def to_sunat_bytes(xml_root):
+    """Serializa el XML firmado como lo pide el Manual del Programador de SUNAT (p. 11):
+    ISO-8859-1, declarado en la primera línea. La firma no cambia porque se calcula sobre
+    la forma canónica (C14N), que es independiente de la codificación del archivo."""
+    return (b'<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>\n'
+            + etree.tostring(xml_root, encoding='ISO-8859-1', xml_declaration=False))
+
+
 def get_signature_digest(xml_root):
     """Return the base64 DigestValue stored under the ds:Signature, used for
     the printed representation / traceability (not required by SUNAT, but a

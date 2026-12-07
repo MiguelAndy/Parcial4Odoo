@@ -89,11 +89,8 @@ class PeEdiDespatch(models.Model):
             xml_root = ubl_despatch_builder.build_despatch_xml(self)
             private_key, x509_cert = certificate.get_private_key_and_certificate()
             xml_signer.sign_ubl_document(xml_root, private_key, x509_cert)
-            # Manual del Programador SUNAT (p. 11): con tildes o eñe el XML debe ir en ISO-8859-1
-            # y declararlo en la primera línea. La firma usa C14N, que no depende de la
-            # codificación del archivo, así que sigue siendo válida.
-            signed_bytes = (b'<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>\n'
-                            + etree.tostring(xml_root, encoding='ISO-8859-1', xml_declaration=False))
+            # Manual del Programador SUNAT (p. 11): ISO-8859-1 (ver xml_signer.to_sunat_bytes)
+            signed_bytes = xml_signer.to_sunat_bytes(xml_root)
         except UserError:
             raise
         except Exception as e:  # noqa: BLE001
