@@ -173,18 +173,46 @@ class AccountMove(models.Model):
     # Sending to SUNAT
     # ------------------------------------------------------------------
     def action_l10n_pe_edi_generate_and_send(self):
+        errores = []
         for move in self:
             if move.l10n_pe_edi_state not in ('to_send', 'error', 'rejected'):
                 move._l10n_pe_edi_generate_and_sign()
             elif not move.l10n_pe_edi_xml_file:
                 move._l10n_pe_edi_generate_and_sign()
-            move._l10n_pe_edi_send()
-        return True
+            errores += move._l10n_pe_edi_send_and_collect()
+        return self._l10n_pe_edi_notify(errores)
 
     def action_l10n_pe_edi_send(self):
+        errores = []
         for move in self:
-            move._l10n_pe_edi_send()
-        return True
+            errores += move._l10n_pe_edi_send_and_collect()
+        return self._l10n_pe_edi_notify(errores)
+
+    def _l10n_pe_edi_send_and_collect(self):
+        # Si SUNAT rechaza o no responde, _l10n_pe_edi_send guarda el estado (Error/Rechazado),
+        # el mensaje y el log, y luego lanza UserError. Lanzar el error desde el botón deshacía
+        # la transacción y se perdía todo eso; aquí se captura para que quede guardado.
+        try:
+            self._l10n_pe_edi_send()
+        except UserError as e:
+            return ['%s: %s' % (self.name, e.args[0] if e.args else e)]
+        return []
+
+    def _l10n_pe_edi_notify(self, errores):
+        if not errores:
+            return True
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': self.env._("SUNAT no aceptó el envío"),
+                'message': '\n'.join(errores),
+                'type': 'danger',
+                'sticky': True,
+                # recarga el formulario para mostrar el estado Error/Rechazado y el detalle
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
 
     def _l10n_pe_edi_send(self):
         self.ensure_one()

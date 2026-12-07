@@ -4,7 +4,20 @@
 https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Parcial 3
 (Odoo 19 levantado desde su código fuente, con Docker).
 
-**Grupo:** Andy · Lourdes · Cristhopher · Juan
+**Integrantes:**
+
+| Integrante | Rol en el proyecto |
+|---|---|
+| Quispe Chavez, Miguel Andy | Integrador; migró el núcleo de `pe_edi_sunat` |
+| López González, Lourdes Xiomara | Migró `pe_edi_sunat/tools/` y `pe_pos_edi_sunat`; documento de arquitectura |
+| Dávila Isidro, Cristopher Leandro | Migró el núcleo de `l10n_pe_accounting_pro`; base de prueba y configuración |
+| Guevara Cuchilla, Juan Alfredo | Migró vistas, asistentes y reportes de `l10n_pe_accounting_pro`; plan de pruebas |
+
+> **Para revisar el proyecto:** el código de Odoo 19 (carpeta `odoo/`, ~1 GB) **no se sube** al repositorio a
+> propósito, igual que en el Parcial 3. **No hace falta pedírnoslo:** se descarga del repositorio oficial
+> (https://github.com/odoo/odoo, rama 19.0) con uno de los comandos de la [sección 7](#7-cómo-levantarlo), y el
+> `Dockerfile` construye la imagen a partir de esa carpeta. Todo lo nuestro sí está aquí: `Dockerfile` y
+> `docker-compose.yml` (despliegue), `custom-addons/` (los 3 plugins migrados), `scripts/` y `docs/`.
 
 > Proyecto académico del curso de Arquitectura de Software. Los addons de `custom-addons/` pertenecen a su
 > autor (luissalvador1987, licencia OPL-1) y se incluyen solo con fines educativos, migrados a Odoo 19.
@@ -19,7 +32,7 @@ https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Par
 | ✅ **Factura electrónica aceptada por SUNAT** (ambiente Beta) | `F001-00000003` (base `parcial4`): XML UBL 2.1 en **ISO-8859-1**, firmado, enviado por SOAP, CDR código `0` | [evidencias/andy-F001-00000003](docs/evidencias/andy-F001-00000003/) |
 | ✅ **Boleta desde el Punto de Venta** | `B001-00000001` con QR en el ticket | [ticket](docs/evidencias/01-pos-ticket-B001.png) |
 | ✅ **Contabilidad peruana** (`l10n_pe_accounting_pro`) | Registros de Ventas y Compras, PLE, detracciones, retenciones, percepciones, PLAME, cierre y estados financieros | [PRUEBAS.md §4–5](docs/PRUEBAS.md) |
-| ✅ **Plan de pruebas** | 43 casos: **36 pasaron, 0 fallaron**, 7 opcionales no ejecutados | [PRUEBAS.md §9](docs/PRUEBAS.md) |
+| ✅ **Plan de pruebas** | 47 casos: **40 pasaron, 0 fallaron**, 7 opcionales no ejecutados | [PRUEBAS.md §9](docs/PRUEBAS.md) |
 | ✅ **Prueba final integrada** | Base nueva `parcial4final`, los 3 addons instalados de cero, facturas aceptadas, POS y Registro de Ventas | [Sección 5](#5-prueba-final-integrada) |
 
 ## 2. Documentación
@@ -27,7 +40,7 @@ https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Par
 | Documento | Contenido | Autor |
 |---|---|---|
 | [docs/ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md) | Cómo Odoo carga un plugin, dependencias de los 3 addons, puntos de extensión, **todos los cambios de la migración 18 → 19**, comparación con el Parcial 2 | Lourdes |
-| [docs/CONFIGURACION.md](docs/CONFIGURACION.md) | Cómo dejar una base con empresa peruana de prueba, con comandos (≈10 min) | Cristhopher |
+| [docs/CONFIGURACION.md](docs/CONFIGURACION.md) | Cómo dejar una base con empresa peruana de prueba, con comandos (≈10 min) | Cristopher |
 | [docs/PRUEBAS.md](docs/PRUEBAS.md) | Plan y resultados de las pruebas, hallazgos y limitaciones | Juan |
 | [docs/evidencias/](docs/evidencias/) | Capturas, XML firmado, CDR y PDF de las pruebas | Todos |
 
@@ -60,7 +73,7 @@ El detalle está en [ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md).
 |---|---|---|
 | **Andy** | `pe_edi_sunat`: manifiesto, seguridad, modelos, vistas y reporte | Integración (revisión y merge de los Pull Requests), Docker, prueba final |
 | **Lourdes** | `pe_edi_sunat/tools/` y `pe_pos_edi_sunat`; wkhtmltopdf en el `Dockerfile` | [ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md) |
-| **Cristhopher** | `l10n_pe_accounting_pro`: manifiesto, seguridad, modelos y datos | Base de prueba (`scripts/configurar_base_prueba.py`) y [CONFIGURACION.md](docs/CONFIGURACION.md) |
+| **Cristopher** | `l10n_pe_accounting_pro`: manifiesto, seguridad, modelos y datos | Base de prueba (`scripts/configurar_base_prueba.py`) y [CONFIGURACION.md](docs/CONFIGURACION.md) |
 | **Juan** | `l10n_pe_accounting_pro`: vistas, asistentes y reportes | [PRUEBAS.md](docs/PRUEBAS.md) |
 
 ### Principales cambios de la migración (detalle en [ARQUITECTURA-PLUGIN.md §5](docs/ARQUITECTURA-PLUGIN.md))
@@ -84,6 +97,7 @@ El detalle está en [ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md).
 | Una factura **aceptada por SUNAT** se podía volver a borrador (o cancelar) y modificar | Bloqueado en Python (`button_draft`, que también usa *Cancelar*) y el botón se oculta; se corrige con nota de crédito |
 | La **clave SOL**, el *Client Secret* GRE y la **contraseña del certificado** se podían leer por RPC con cualquier usuario interno | Los campos solo los lee el grupo *Administrador de Facturación Electrónica*; la emisión los usa con `sudo()` |
 | En el diario de facturas, un cliente con RUC salía con tipo **(03) Boleta** (hallazgo H-3) | La serie del diario manda: `F###` → (01) Factura, `B###` → (03) Boleta |
+| Si SUNAT rechazaba un envío, el estado *Error/Rechazado*, el mensaje y el log se perdían (el error deshacía la transacción) | El botón captura el rechazo, guarda todo y muestra el error de SUNAT como notificación |
 | Una línea sin IGV (inafecta, exonerada, ISC) se enviaba con un código que no está en el **Catálogo 05** y SUNAT la rechazaba | `tools/ubl_invoice_builder.py` usa la tabla completa del Catálogo 05 (nombre y código UN/ECE 5153 de cada tributo) |
 
 ## 5. Prueba final integrada
@@ -129,17 +143,24 @@ parcial4-odoo/
 
 ## 7. Cómo levantarlo
 
-Requisitos: Git y Docker Desktop.
+Requisitos: Git y Docker Desktop (con el motor corriendo). En PowerShell:
 
 ```powershell
+# 1. Este repositorio (nuestros archivos)
 git clone https://github.com/MiguelAndy/Parcial4Odoo.git parcial4-odoo
 cd parcial4-odoo
+
+# 2. El código de Odoo 19 desde su repositorio OFICIAL (crea la carpeta odoo/; tarda unos minutos)
 git clone --depth 1 --branch 19.0 https://github.com/odoo/odoo.git
+
+# 3. Construir la imagen y levantar Odoo + PostgreSQL (la primera vez, unos 10 minutos)
 docker compose up -d --build
 ```
 
-Luego sigue [CONFIGURACION.md](docs/CONFIGURACION.md): crear la base `parcial4` con país Perú, instalar los
-3 addons y cargar la empresa de prueba. Comandos útiles:
+Cuando `docker compose ps` muestre `odoo4-app` y `odoo4-db` en ejecución, abrir http://localhost:8069 y seguir
+[CONFIGURACION.md](docs/CONFIGURACION.md): crear la base `parcial4` con país Perú (contraseña maestra `admin123`),
+instalar los 3 addons y cargar la empresa de prueba con el script (≈10 minutos). Para repetir las pruebas, usar
+[PRUEBAS.md](docs/PRUEBAS.md) y la [sección 5](#5-prueba-final-integrada). Comandos útiles:
 
 ```powershell
 docker compose logs -f odoo          # ver el log

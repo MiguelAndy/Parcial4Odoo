@@ -46,6 +46,10 @@ docker compose restart odoo
 | P-15 | Boleta `B001` enviada | Tipo (03), aceptada | ⬜ | Opcional |
 | P-16 | Nota de crédito | Tipo (07), aceptada | ⬜ | Opcional |
 | P-17 | *Facturación Electrónica SUNAT* → Configuración → *Registro técnico* | Una línea por generación y envío | ⬜ | Opcional |
+| P-18 | XML con tildes y ñ (*"Cámara de visión nocturna – diseño año 2026"*) | Primera línea `encoding="ISO-8859-1"` (Manual del Programador SUNAT, p. 11) y **Aceptado por SUNAT** | ✅ | [XML](evidencias/andy-F001-00000003/) |
+| P-19 | Prueba final: factura a cliente con RUC en el diario *Facturas* | Tipo **(01) Factura** sin elegirlo a mano (H-3 corregido) | ✅ | [final-01](evidencias/final-01-factura-inafecta-aceptada.png) |
+| P-1A | Prueba final: línea **sin IGV** (inafecta, código 9998) | **Aceptado por SUNAT** con el Catálogo 05 corregido | ✅ | [final-01](evidencias/final-01-factura-inafecta-aceptada.png) |
+| P-1B | Prueba final: factura aceptada → *Restablecer a borrador* | El botón no aparece y Python lo bloquea | ✅ | [final-01](evidencias/final-01-factura-inafecta-aceptada.png) |
 
 ## 3. `pe_pos_edi_sunat` – Punto de Venta (zona de Lourdes)
 
@@ -113,7 +117,7 @@ docker compose restart odoo
 |---|---|---|---|
 | H-1 | En PowerShell 5, `Get-Content script.py \| docker compose exec -T ...` daña tildes y eñes: se guardó *"Arroz Coste??o 5kg"*, *"Banco de la Naci??n"* y *"Tingo Mar??a"* (se corrigieron a mano). Solución: ejecutar antes `$OutputEncoding = [Console]::InputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding`. **✅ Corregido:** en la prueba final se vio que eso no basta (salió *"Arroz CosteÃ±o"*): PowerShell 5 también **lee** el archivo como Windows-1252. Ahora los comandos usan `Get-Content -Encoding UTF8`, el script no tiene tildes en sus cadenas (`\u00f1`) y repara los nombres dañados | `CONFIGURACION.md` / script (Cristhopher) | [H-1](evidencias/hallazgo-tildes-script.png) |
 | H-2 | Se pudo confirmar una factura **sin líneas** (F001-00000001, S/ 0.00). Su línea del PLE queda en 0 y el módulo no la actualiza si la factura se vuelve a confirmar | `models/account_move.py` (Cristhopher) | [H-2](evidencias/hallazgo-factura-sin-lineas.png) |
-| H-3 | En el diario *Facturas*, el cliente con RUC salió con tipo **(03) Boleta** y hubo que elegir (01) Factura a mano | `pe_edi_sunat` / datos de prueba | — |
+| H-3 | En el diario *Facturas*, el cliente con RUC salió con tipo **(03) Boleta** y hubo que elegir (01) Factura a mano. **✅ Corregido** en `pe_edi_sunat`: la serie del diario decide el tipo (F### → 01, B### → 03); ver P-19 | `pe_edi_sunat` (Andy) | [final-01](evidencias/final-01-factura-inafecta-aceptada.png) |
 | H-4 | Retenciones y percepciones muestran el nombre técnico *l10n_pe_accounting.retention,1* en vez del número (falta `_rec_name`) | `models/` (Cristhopher) | [P48](evidencias/pruebas-P48-retencion.png) |
 | H-5 | La tasa de una retención ya contabilizada sigue editable | `models/` | [P48](evidencias/pruebas-P48-retencion.png) |
 | H-6 | Columnas en inglés: *Report Type, Name, Sign, State* (plantillas EEFF y periodos PLAME) | `models/` | [P36](evidencias/pruebas-P36-plantillas-eeff.png) |
@@ -130,19 +134,20 @@ empieza con `20261200|` y el archivo tiene el nombre de 33 caracteres.
 - Las **Guías de Remisión (GRE)** no se pudieron probar en vivo: requieren Client ID/Secret reales.
 - El TXT del PLE no se validó con el aplicativo PLE de SUNAT. El número de columnas de los formatos
   8.1 y 14.1 puede no coincidir con la versión vigente.
-- Si SUNAT rechaza un envío, el estado *Error*/*Rechazado* y el log no se guardan, porque el error
-  deshace la transacción (`pe_edi_sunat`).
+- ~~Si SUNAT rechaza un envío, el estado *Error*/*Rechazado* y el log no se guardan, porque el error
+  deshace la transacción (`pe_edi_sunat`).~~ **Corregido:** el botón ahora guarda el estado, el mensaje
+  y el log, y muestra el error de SUNAT como notificación.
 
 ## 9. Resumen
 
 | Grupo | Casos | ✅ | ❌ | ⬜ |
 |---|---|---|---|---|
 | Instalación | 4 | 4 | 0 | 0 |
-| `pe_edi_sunat` | 8 | 5 | 0 | 3 |
+| `pe_edi_sunat` | 12 | 9 | 0 | 3 |
 | `pe_pos_edi_sunat` | 3 | 1 | 0 | 2 |
 | `l10n_pe_accounting_pro` – menús | 10 | 10 | 0 | 0 |
 | `l10n_pe_accounting_pro` – asistentes y reportes | 18 | 16 | 0 | 2 |
-| **Total** | **43** | **36** | **0** | **7** |
+| **Total** | **47** | **40** | **0** | **7** |
 
 Ningún caso falló. Los 7 no ejecutados son opcionales: envíos SUNAT adicionales y POS (zonas de
 Andy y Lourdes), periodo inválido del PLE y diferencia de cambio (requiere moneda extranjera).
