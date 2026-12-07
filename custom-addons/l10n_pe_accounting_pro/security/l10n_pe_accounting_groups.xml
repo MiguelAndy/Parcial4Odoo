@@ -5,9 +5,17 @@
         <field name="sequence">16</field>
     </record>
 
+    <!-- Odoo 19: los grupos ya no cuelgan de una categoría (category_id),
+         sino de un "privilegio" (res.groups.privilege) que a su vez pertenece a la categoría. -->
+    <record id="privilege_l10n_pe_accounting" model="res.groups.privilege">
+        <field name="name">Contabilidad Perú</field>
+        <field name="category_id" ref="module_category_l10n_pe_accounting"/>
+        <field name="sequence">16</field>
+    </record>
+
     <record id="group_l10n_pe_accounting_user" model="res.groups">
         <field name="name">Contador</field>
-        <field name="category_id" ref="module_category_l10n_pe_accounting"/>
+        <field name="privilege_id" ref="privilege_l10n_pe_accounting"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="comment">Registra detracciones, retenciones/percepciones, genera el PLE y usa el
             asistente de cierre. No puede cambiar la configuración tributaria de la empresa.</field>
@@ -15,9 +23,11 @@
 
     <record id="group_l10n_pe_accounting_manager" model="res.groups">
         <field name="name">Contador Jefe / Administrador</field>
-        <field name="category_id" ref="module_category_l10n_pe_accounting"/>
+        <field name="privilege_id" ref="privilege_l10n_pe_accounting"/>
         <field name="implied_ids" eval="[(4, ref('group_l10n_pe_accounting_user')), (4, ref('base.group_system'))]"/>
-        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+        <!-- Odoo 19: el campo users pasó a llamarse user_ids. Igual que en pe_edi_sunat (PR #4),
+             el administrador y el superusuario reciben el grupo al instalar para ver el menú. -->
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         <field name="comment">Configura el régimen tributario, agente de retención/percepción, tasas y
             catálogos de detracción, y aprueba el cierre contable.</field>
     </record>
