@@ -139,6 +139,11 @@ Además del cambio de versión, aparecieron **errores del addon original** (fall
 | 7 | `security/pe_edi_groups.xml` | Ningún usuario recibía el grupo SUNAT: el administrador no veía el menú ni el botón *Generar y enviar a SUNAT* | El grupo administrador incluye `base.user_root` y `base.user_admin` (`user_ids`) |
 | 8 | `models/account_move.py`, `models/pe_edi_despatch.py` | El XML se generaba en **UTF-8**; el Manual del Programador de SUNAT (p. 11) pide **ISO-8859-1** si hay tildes o ñ | Se escribe con `<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>`. La firma sigue válida (C14N, ver sección 4) |
 | 9 | `models/account_move.py`, `models/pe_edi_despatch.py` | *Descargar XML/CDR* bajaba `l10n_pe_edi_xml_file.xml`: la función recibía el nombre oficial pero no lo usaba | Descarga con el nombre oficial `RUC-TIPO-SERIE-NUMERO.xml` y `...-CDR.zip` |
+| 10 | `tools/ubl_invoice_builder.py` | Las líneas sin IGV (inafectas, exoneradas, ISC) salían con un código que no está en el **Catálogo 05** de SUNAT: *"Valor no se encuentra en el catalogo: 05"* | Tabla completa del Catálogo 05 (nombre y UN/ECE 5153 de cada tributo) y categoría UN/ECE 5305 correcta |
+| 11 | `models/account_move.py` | Un cliente con RUC en el diario de facturas salía como **(03) Boleta** (H-3) | La serie del diario decide: `F###` → (01) Factura, `B###` → (03) Boleta |
+| 12 | `models/account_move.py`, `views/account_move_views.xml` | Una factura **aceptada por SUNAT** podía volver a borrador o cancelarse y modificarse | `button_draft` lo bloquea (Cancelar también pasa por ahí) y el botón se oculta; se corrige con nota de crédito |
+| 13 | `models/res_company.py`, `res_config_settings.py`, `pe_edi_certificate.py` | La clave SOL, el *Client Secret* GRE y la contraseña del certificado se podían leer por RPC con cualquier usuario | `groups=` del administrador de Facturación Electrónica; la emisión los lee con `sudo()` |
+| 14 | `models/account_move.py` | Si SUNAT rechazaba, el estado *Error/Rechazado* y el log se perdían (el `UserError` deshacía la transacción) | El botón captura el rechazo, guarda todo y lo muestra como notificación |
 
 ## 6. Evidencia: el XML que genera el plugin cumple UBL 2.1
 

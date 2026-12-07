@@ -6,6 +6,11 @@ https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Par
 
 **Grupo:** Andy · Lourdes · Cristhopher · Juan
 
+> **Para revisar el proyecto:** el código de Odoo 19 (carpeta `odoo/`, ~1 GB) **no se sube** al repositorio a
+> propósito, igual que en el Parcial 3: se clona desde su repositorio oficial. Todo lo nuestro sí está aquí:
+> `Dockerfile` y `docker-compose.yml` (despliegue), `custom-addons/` (los 3 plugins migrados), `scripts/` y `docs/`.
+> Para levantarlo: [sección 7](#7-cómo-levantarlo) (4 comandos) y luego [CONFIGURACION.md](docs/CONFIGURACION.md).
+
 > Proyecto académico del curso de Arquitectura de Software. Los addons de `custom-addons/` pertenecen a su
 > autor (luissalvador1987, licencia OPL-1) y se incluyen solo con fines educativos, migrados a Odoo 19.
 
@@ -19,7 +24,7 @@ https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Par
 | ✅ **Factura electrónica aceptada por SUNAT** (ambiente Beta) | `F001-00000003` (base `parcial4`): XML UBL 2.1 en **ISO-8859-1**, firmado, enviado por SOAP, CDR código `0` | [evidencias/andy-F001-00000003](docs/evidencias/andy-F001-00000003/) |
 | ✅ **Boleta desde el Punto de Venta** | `B001-00000001` con QR en el ticket | [ticket](docs/evidencias/01-pos-ticket-B001.png) |
 | ✅ **Contabilidad peruana** (`l10n_pe_accounting_pro`) | Registros de Ventas y Compras, PLE, detracciones, retenciones, percepciones, PLAME, cierre y estados financieros | [PRUEBAS.md §4–5](docs/PRUEBAS.md) |
-| ✅ **Plan de pruebas** | 43 casos: **36 pasaron, 0 fallaron**, 7 opcionales no ejecutados | [PRUEBAS.md §9](docs/PRUEBAS.md) |
+| ✅ **Plan de pruebas** | 47 casos: **40 pasaron, 0 fallaron**, 7 opcionales no ejecutados | [PRUEBAS.md §9](docs/PRUEBAS.md) |
 | ✅ **Prueba final integrada** | Base nueva `parcial4final`, los 3 addons instalados de cero, facturas aceptadas, POS y Registro de Ventas | [Sección 5](#5-prueba-final-integrada) |
 
 ## 2. Documentación
@@ -84,6 +89,7 @@ El detalle está en [ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md).
 | Una factura **aceptada por SUNAT** se podía volver a borrador (o cancelar) y modificar | Bloqueado en Python (`button_draft`, que también usa *Cancelar*) y el botón se oculta; se corrige con nota de crédito |
 | La **clave SOL**, el *Client Secret* GRE y la **contraseña del certificado** se podían leer por RPC con cualquier usuario interno | Los campos solo los lee el grupo *Administrador de Facturación Electrónica*; la emisión los usa con `sudo()` |
 | En el diario de facturas, un cliente con RUC salía con tipo **(03) Boleta** (hallazgo H-3) | La serie del diario manda: `F###` → (01) Factura, `B###` → (03) Boleta |
+| Si SUNAT rechazaba un envío, el estado *Error/Rechazado*, el mensaje y el log se perdían (el error deshacía la transacción) | El botón captura el rechazo, guarda todo y muestra el error de SUNAT como notificación |
 | Una línea sin IGV (inafecta, exonerada, ISC) se enviaba con un código que no está en el **Catálogo 05** y SUNAT la rechazaba | `tools/ubl_invoice_builder.py` usa la tabla completa del Catálogo 05 (nombre y código UN/ECE 5153 de cada tributo) |
 
 ## 5. Prueba final integrada

@@ -77,5 +77,7 @@ class PosOrder(models.Model):
         for order in self:
             if not order.account_move:
                 raise UserError(self.env._("Esta orden todavía no tiene un comprobante generado."))
-            order.account_move.action_l10n_pe_edi_generate_and_send()
+            resultado = order.account_move.action_l10n_pe_edi_generate_and_send()
+            if resultado is not True:  # notificación con el error de SUNAT (ver pe_edi_sunat)
+                return resultado
         return True
