@@ -59,10 +59,11 @@ class L10nPeAccountingPlamePeriod(models.Model):
                                  currency_field='currency_id')
     state = fields.Selection([('draft', 'Borrador'), ('exported', 'Exportado')], default='draft')
 
-    _sql_constraints = [
-        ('uniq_company_period', 'unique(company_id, period)',
-         'Ya existe un periodo PLAME para esta empresa.'),
-    ]
+    # Odoo 19: models.Constraint reemplaza a la lista _sql_constraints
+    _uniq_company_period = models.Constraint(
+        'unique(company_id, period)',
+        'Ya existe un periodo PLAME para esta empresa.',
+    )
 
     @api.depends('line_ids.gross_income', 'line_ids.essalud_contribution', 'line_ids.net_pay')
     def _compute_totals(self):

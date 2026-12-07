@@ -71,7 +71,7 @@ Notas importantes de honestidad técnica (para que sepas exactamente qué automa
   siguen reglas específicas de la R.S. 037-2002 y 058-2006/SUNAT; revísalas para tu caso antes de
   activar el cálculo automático en producción.
     """,
-    'version': '18.0.2.0.0',
+    'version': '19.0.2.0.0',
     'category': 'Accounting/Localizations',
     'author': "Designweblp",
     'maintainer': "Designweblp",

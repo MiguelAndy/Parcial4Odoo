@@ -25,10 +25,11 @@ class L10nPeAccountingClosingLog(models.Model):
         ('done', 'Cerrado'),
     ], string="Estado", default='in_progress', required=True)
 
-    _sql_constraints = [
-        ('uniq_company_period', 'unique(company_id, period)',
-         'Ya existe un registro de cierre para esta empresa y periodo.'),
-    ]
+    # Odoo 19: models.Constraint reemplaza a la lista _sql_constraints
+    _uniq_company_period = models.Constraint(
+        'unique(company_id, period)',
+        'Ya existe un registro de cierre para esta empresa y periodo.',
+    )
 
     def action_mark_done(self):
         self.write({'state': 'done'})
