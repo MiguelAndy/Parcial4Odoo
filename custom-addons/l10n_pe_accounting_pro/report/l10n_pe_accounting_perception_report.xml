@@ -26,7 +26,7 @@
                             <tr class="fw-bold"><td>Monto percibido</td>
                                 <td class="text-end"><span t-field="o.perception_amount"/></td></tr>
                         </table>
-                        <p invisible="not o.invoice_id">Comprobante: <span t-field="o.invoice_id.name"/></p>
+                        <p t-if="o.invoice_id">Comprobante: <span t-field="o.invoice_id.name"/></p>
                     </div>
                 </t>
             </t>
