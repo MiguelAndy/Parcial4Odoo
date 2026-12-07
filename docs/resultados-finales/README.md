@@ -10,7 +10,16 @@ El detalle de cada caso está en [PRUEBAS.md](../PRUEBAS.md); aquí están los r
 | Pruebas unitarias automáticas de `pe_edi_sunat/tools/` | **13 de 13 ✅** |
 | Prueba final integrada (base nueva, 3 addons desde cero) | **7 de 7 ✅** |
 | Pruebas con SUNAT Beta: factura, boleta, nota de crédito, factura desde el POS | **Todas aceptadas (CDR 0) ✅** |
+| **Reproducibilidad:** clonar el repositorio desde GitHub en otra carpeta, descargar Odoo 19 oficial, `docker compose up --build`, instalar los 3 addons y ejecutar las pruebas unitarias | **✅ Sin errores** ([captura](prueba-clon-desde-cero.png)) |
 | Plan de pruebas completo ([PRUEBAS.md](../PRUEBAS.md)) | **49 casos: 45 ✅, 0 fallidos**, 4 no ejecutables en el ambiente Beta |
+
+## 0. Reproducibilidad: el repositorio funciona solo
+
+Se clonó el repositorio **desde GitHub** en una carpeta nueva (`prueba-inge`), sin nada del equipo de desarrollo,
+siguiendo la sección 7 del [README](../../README.md): Odoo 19 desde su repositorio oficial, `docker compose up -d --build`,
+base nueva con país Perú, instalación de los 3 addons (69 módulos cargados, sin errores) y las 13 pruebas unitarias en OK.
+
+![Clon desde cero: instalación sin errores y 13 pruebas OK](prueba-clon-desde-cero.png)
 
 ## 1. Pruebas unitarias automáticas
 

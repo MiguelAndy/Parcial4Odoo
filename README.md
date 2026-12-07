@@ -33,6 +33,7 @@ https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Par
 | ✅ **Boleta desde el Punto de Venta** | `B001-00000001` con QR en el ticket | [ticket](docs/evidencias/01-pos-ticket-B001.png) |
 | ✅ **Contabilidad peruana** (`l10n_pe_accounting_pro`) | Registros de Ventas y Compras, PLE, detracciones, retenciones, percepciones, PLAME, cierre y estados financieros | [PRUEBAS.md §4–5](docs/PRUEBAS.md) |
 | ✅ **Plan de pruebas** | 49 casos: **45 pasaron, 0 fallaron**, 4 no ejecutables en el ambiente de prueba; boleta, nota de crédito y factura desde el POS aceptadas por SUNAT | [PRUEBAS.md §9](docs/PRUEBAS.md) |
+| ✅ **Reproducible desde GitHub** | Clonado en otra carpeta: se construye, instala los 3 addons sin errores y pasa las 13 pruebas | [captura](docs/resultados-finales/prueba-clon-desde-cero.png) |
 | ✅ **13 pruebas unitarias automáticas** de `tools/` (Catálogo 05, firma válida en ISO-8859-1, QR, nombre del archivo) | Se ejecutan en segundos, sin base de datos | [PRUEBAS.md §9](docs/PRUEBAS.md) |
 | ✅ **Hallazgos de las pruebas** (H-1 a H-7) | Todos corregidos | [PRUEBAS.md §7](docs/PRUEBAS.md) |
 | ✅ **Prueba final integrada** | Base nueva `parcial4final`, los 3 addons instalados de cero, facturas aceptadas, POS y Registro de Ventas | [Sección 5](#5-prueba-final-integrada) |
