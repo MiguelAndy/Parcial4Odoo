@@ -30,7 +30,7 @@ class L10nPeAccountingPleExportWizard(models.TransientModel):
     book_type = fields.Selection([
         ('purchase', 'Registro de Compras (Formato 8.1)'),
         ('sale', 'Registro de Ventas e Ingresos (Formato 14.1)'),
-    ], required=True, default='purchase')
+    ], string="Libro", required=True, default='purchase')
 
     def action_export(self):
         self.ensure_one()
