@@ -37,8 +37,14 @@
                                     <label for="l10n_pe_retention_min_amount" class="o_light_label"/>
                                     <field name="l10n_pe_retention_min_amount"/>
                                 </div>
-                                <div class="mt8"><field name="l10n_pe_retention_payable_account_id"/></div>
-                                <div class="mt8"><field name="l10n_pe_retention_receivable_account_id"/></div>
+                                <div class="mt8">
+                                    <label for="l10n_pe_retention_payable_account_id" class="o_light_label"/>
+                                    <field name="l10n_pe_retention_payable_account_id"/>
+                                </div>
+                                <div class="mt8">
+                                    <label for="l10n_pe_retention_receivable_account_id" class="o_light_label"/>
+                                    <field name="l10n_pe_retention_receivable_account_id"/>
+                                </div>
                             </div>
                         </setting>
                     </block>
@@ -51,8 +57,14 @@
                                     <label for="l10n_pe_perception_rate" class="o_light_label"/>
                                     <field name="l10n_pe_perception_rate"/>
                                 </div>
-                                <div class="mt8"><field name="l10n_pe_perception_payable_account_id"/></div>
-                                <div class="mt8"><field name="l10n_pe_perception_receivable_account_id"/></div>
+                                <div class="mt8">
+                                    <label for="l10n_pe_perception_payable_account_id" class="o_light_label"/>
+                                    <field name="l10n_pe_perception_payable_account_id"/>
+                                </div>
+                                <div class="mt8">
+                                    <label for="l10n_pe_perception_receivable_account_id" class="o_light_label"/>
+                                    <field name="l10n_pe_perception_receivable_account_id"/>
+                                </div>
                             </div>
                         </setting>
                     </block>
