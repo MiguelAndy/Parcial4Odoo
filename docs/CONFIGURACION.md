@@ -121,6 +121,18 @@ Si prefieres configurar a mano, o quieres revisar lo que hizo el script:
 | Diarios del POS | Punto de Venta → Configuración → Ajustes → *Tienda Lima* → *Facturación Electrónica SUNAT* | Factura: *Facturas* (F001); Boleta: *Boletas* (B001); cliente genérico *CLIENTES VARIOS* |
 | Permisos del administrador | Ajustes → Usuarios → *Administrator* | Contabilidad: Administrador · Facturación Electrónica SUNAT: Administrador · Contabilidad Perú: Contador Jefe |
 
+*Ajustes → Contabilidad Perú* después de ejecutar el script (las cuentas de retención y percepción
+aparecen al marcar *Es Agente de…*):
+
+![Ajustes de Contabilidad Perú](evidencias/config-01-ajustes-contabilidad-peru.png)
+
+Diario *Facturas* con *Usa Documentos* activado y **Serie SUNAT F001**:
+
+![Diario Facturas con serie F001](evidencias/config-02-diario-serie-F001.png)
+
+Los ajustes de *Facturación Electrónica SUNAT* y el certificado validado se ven en las capturas de Andy:
+[ajustes SUNAT](evidencias/05-andy-ajustes-sunat.png) y [certificado válido](evidencias/06-andy-certificado-valido.png).
+
 ### Agente de retención y de percepción (desactivados a propósito)
 
 El script deja las cuentas listas pero **no** marca a la empresa como agente de retención ni de
@@ -146,6 +158,26 @@ Con la base configurada, estas operaciones deben funcionar (se probaron en el de
 | Boleta | Nueva factura con diario *Boletas* y cliente DNI, *Arroz Costeño 5kg* | Número **B001-00000001**, tipo (03) Boleta, total S/ 34.81 |
 | Registro de Compras | Contabilidad → Proveedores → Facturas: proveedor RUC, número `F001-00000123` → Confirmar | Línea en PLE → Registro de Compras, serie `F001` |
 | POS | Punto de Venta → *Tienda Lima* → vender *Arroz Costeño 5kg* → Efectivo → Validar | Ticket con boleta **B001-…** y QR |
+
+Factura **F001-00000001** confirmada: serie del diario, tipo (01) Factura, total S/ 1 770.00 y el
+botón *Generar y enviar a SUNAT*. Las pestañas *SUNAT* y *Perú - Contabilidad Pro* las agregan los plugins:
+
+![Factura F001-00000001](evidencias/config-03-factura-F001.png)
+
+Al confirmarla, `l10n_pe_accounting_pro` crea solo la **detracción** (12 % de S/ 1 770.00 = S/ 212.40)…
+
+![Detracción de la factura F001-00000001](evidencias/config-04-detraccion.png)
+
+…y la línea del **Registro de Ventas e Ingresos**. Aquí ya figura *Exportado* porque se generó el TXT
+(*PLE → Exportar TXT*, libro *Registro de Ventas e Ingresos*, periodo `202612`):
+
+![Registro de Ventas con la factura F001-00000001](evidencias/config-05-registro-ventas.png)
+
+Contenido del TXT exportado (`LE2000000000120261200140100001.txt`):
+
+```
+202612|10|10|2026-12-07|01|F001|00000001|6|20100000009|CLIENTE DE PRUEBA SAC|1500.00|0.00|0.00|270.00|0.00|1770.00|PEN|1.000|||@
+```
 
 ## 5. Problemas frecuentes
 
