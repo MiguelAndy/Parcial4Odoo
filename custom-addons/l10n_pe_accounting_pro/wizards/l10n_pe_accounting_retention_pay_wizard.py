@@ -8,7 +8,7 @@ class L10nPeAccountingRetentionPayWizard(models.TransientModel):
     _description = 'Aplicar retención de IGV a un comprobante de compra'
 
     move_id = fields.Many2one('account.move', string="Comprobante de compra", required=True)
-    partner_id = fields.Many2one(related='move_id.partner_id')
+    partner_id = fields.Many2one(related='move_id.partner_id', string="Proveedor")
     currency_id = fields.Many2one(related='move_id.currency_id')
     base_amount = fields.Monetary(string="Importe sobre el que se retiene", currency_field='currency_id')
     rate = fields.Float(string="Tasa (%)", default=3.0)

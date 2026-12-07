@@ -8,7 +8,7 @@ class L10nPeAccountingPerceptionReceivedWizard(models.TransientModel):
     _description = 'Registrar percepción de IGV sufrida en una compra'
 
     move_id = fields.Many2one('account.move', string="Comprobante de compra", required=True)
-    partner_id = fields.Many2one(related='move_id.partner_id')
+    partner_id = fields.Many2one(related='move_id.partner_id', string="Proveedor")
     currency_id = fields.Many2one(related='move_id.currency_id')
     base_amount = fields.Monetary(string="Importe de la operación (con IGV)", currency_field='currency_id')
     rate = fields.Float(string="Tasa (%)", default=2.0)
