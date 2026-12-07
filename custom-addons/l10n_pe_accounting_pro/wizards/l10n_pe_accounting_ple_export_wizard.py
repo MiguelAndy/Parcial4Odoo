@@ -15,6 +15,11 @@ def _amount(value):
     return '%.2f' % (value or 0.0)
 
 
+def _ple_period(period):
+    """Campo 1 del PLE (Periodo): AAAAMM00 para libros mensuales."""
+    return '%s00' % period if period and len(period) == 6 else _txt(period)
+
+
 class L10nPeAccountingPleExportWizard(models.TransientModel):
     _name = 'l10n_pe_accounting.ple.export.wizard'
     _description = 'Exportar Registro de Compras / Ventas (PLE)'
@@ -29,6 +34,9 @@ class L10nPeAccountingPleExportWizard(models.TransientModel):
 
     def action_export(self):
         self.ensure_one()
+        period = (self.period or '').strip()
+        if len(period) != 6 or not period.isdigit() or not 1 <= int(period[4:]) <= 12:
+            raise UserError(_("El periodo debe tener el formato AAAAMM (por ejemplo 202612)."))
         ruc = self.company_id.l10n_pe_edi_get_ruc() if hasattr(
             self.company_id, 'l10n_pe_edi_get_ruc') else (self.company_id.vat or '').replace('PE', '')
 
@@ -50,7 +58,10 @@ class L10nPeAccountingPleExportWizard(models.TransientModel):
 
         rows = [row_builder(line) for line in lines]
         content = '\r\n'.join(rows) + '\r\n'
-        filename = "LE%s%s00%s001.txt" % (ruc, self.period, book_code)
+        # Nomenclatura SUNAT (33 caracteres): LE + RUC + AAAAMM00 + código de libro
+        # + oportunidad (00) + indicador de operaciones (1: empresa operativa)
+        # + contenido (1: con información) + moneda (1: soles) + generado por PLE (1).
+        filename = "LE%s%s00%s001111.txt" % (ruc, period, book_code)
         attachment = self.env['ir.attachment'].create({
             'name': filename, 'type': 'binary',
             'datas': base64.b64encode(content.encode('iso-8859-1', errors='replace')),
@@ -65,7 +76,7 @@ class L10nPeAccountingPleExportWizard(models.TransientModel):
     @staticmethod
     def _build_purchase_row(line):
         fields_ = [
-            line.period, line.cuo, line.cuo, _txt(line.emission_date), '', line.doc_type_code,
+            _ple_period(line.period), line.cuo, line.cuo, _txt(line.emission_date), '', line.doc_type_code,
             line.series, line.number, '', line.partner_vat_type_code, line.partner_vat,
             line.partner_name, _amount(line.base_taxed), '0.00', '0.00', _amount(line.base_exempt),
             _amount(line.isc_amount), _amount(line.igv_amount), '0.00', '0.00',
@@ -78,7 +89,7 @@ class L10nPeAccountingPleExportWizard(models.TransientModel):
     @staticmethod
     def _build_sale_row(line):
         fields_ = [
-            line.period, line.cuo, line.cuo, _txt(line.emission_date), line.doc_type_code, line.series,
+            _ple_period(line.period), line.cuo, line.cuo, _txt(line.emission_date), line.doc_type_code, line.series,
             line.number, line.partner_vat_type_code, line.partner_vat, line.partner_name,
             _amount(line.base_taxed), _amount(line.base_exempt), _amount(line.isc_amount),
             _amount(line.igv_amount), _amount(line.other_taxes_amount), _amount(line.total_amount),
