@@ -114,7 +114,7 @@ Si prefieres configurar a mano, o quieres revisar lo que hizo el script:
 | Ambiente, usuario y clave SOL | Ajustes → *Facturación Electrónica SUNAT* | Beta, `MODDATOS`, `moddatos` |
 | Certificado digital | Facturación Electrónica SUNAT → Configuración → Certificados digitales → Nuevo → subir el `.pfx`, contraseña `123456` → *Validar* | Estado **Válido**; luego elegirlo en Ajustes como certificado activo |
 | Régimen tributario y tasa de IR | Ajustes → *Contabilidad Perú* → Régimen tributario | General, 29.5 % |
-| Cuenta de detracciones | Ajustes → *Contabilidad Perú* → Detracciones (SPOT) | Banco de la Nación `00-000-000001` |
+| Cuenta de detracciones | Ajustes → *Contabilidad Perú* → Detracciones (SPOT) | Banco de la Nación `00-000-000001`, marcada como **de confianza** (en la cuenta bancaria: *Enviar dinero*) |
 | Cuentas de retenciones | Ajustes → *Contabilidad Perú* → Retenciones de IGV | `4011400` IGV – Régimen de retenciones (por pagar y retenido por terceros) |
 | Cuentas de percepciones | Ajustes → *Contabilidad Perú* → Percepciones de IGV | `4011300` IGV – Régimen de percepciones (por pagar y por aplicar) |
 | Detracción de un servicio | Inventario/Ventas → Productos → *Servicio de mantenimiento* | Categoría SPOT `037 Demás servicios gravados con el IGV` |
@@ -152,6 +152,8 @@ Con la base configurada, estas operaciones deben funcionar (se probaron en el de
 | Síntoma | Causa | Solución |
 |---|---|---|
 | La factura sale como `F 00000001` y no `F001-00000001` | El diario no tiene *Serie SUNAT* | Poner `F001` en el diario (sección 3) **antes** de confirmar la primera factura |
+| Al confirmar una factura: *"La cuenta bancaria de la empresa (00-000-000001 - Banco de la nación) ... no es de confianza"* | Novedad de Odoo 19: una cuenta bancaria propia debe ser "de confianza" para aparecer en facturas | Clic en *Ajustes bancarios* → abrir la cuenta → *Enviar dinero* (o ejecutar el script, que ya la marca) |
+| En una factura con diario *Facturas* sale tipo **(03) Boleta** | El cliente tiene DNI, no RUC | Para facturas, usar un cliente con RUC; para boletas, usar el diario *Boletas* (serie B001) |
 | No aparece el menú *Contabilidad Perú* o *Facturación Electrónica SUNAT* | El usuario no tiene los grupos | Asignarlos en Ajustes → Usuarios (sección 3) o ejecutar el script |
 | Certificado en estado *Error* | Contraseña distinta de `123456` o archivo equivocado | Volver a generarlo (2.4) y ejecutar el script (2.5) |
 | *"No se encontró /var/lib/odoo/certificado_prueba.pfx"* al ejecutar el script | No se generó el certificado o se recreó el volumen `odoo-data` | Repetir 2.4 y luego 2.5 |

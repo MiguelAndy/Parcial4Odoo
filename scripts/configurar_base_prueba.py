@@ -132,6 +132,10 @@ cta_detraccion = env["res.partner.bank"].search(
     or env["res.partner.bank"].create({
         "partner_id": company.partner_id.id, "bank_id": banco_nacion.id,
         "acc_number": "00-000-000001", "currency_id": pen.id})
+# Odoo 19 no deja confirmar facturas con una cuenta bancaria propia que no sea "de confianza"
+# ("La cuenta bancaria de la empresa ... no es de confianza"). El shell corre como OdooBot, al que
+# Odoo 19 no deja marcar cuentas de confianza: se hace como el usuario administrador.
+cta_detraccion.with_user(env.ref("base.user_admin")).allow_out_payment = True
 company.write({
     "l10n_pe_tax_regime": "general",
     "l10n_pe_income_tax_rate": 29.5,
