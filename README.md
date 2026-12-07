@@ -4,12 +4,20 @@
 https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Parcial 3
 (Odoo 19 levantado desde su código fuente, con Docker).
 
-**Grupo:** Andy · Lourdes · Cristhopher · Juan
+**Integrantes:**
+
+| Integrante | Rol en el proyecto |
+|---|---|
+| Quispe Chavez, Miguel Andy | Integrador; migró el núcleo de `pe_edi_sunat` |
+| López González, Lourdes Xiomara | Migró `pe_edi_sunat/tools/` y `pe_pos_edi_sunat`; documento de arquitectura |
+| Dávila Isidro, Cristopher Leandro | Migró el núcleo de `l10n_pe_accounting_pro`; base de prueba y configuración |
+| Guevara Cuchilla, Juan Alfredo | Migró vistas, asistentes y reportes de `l10n_pe_accounting_pro`; plan de pruebas |
 
 > **Para revisar el proyecto:** el código de Odoo 19 (carpeta `odoo/`, ~1 GB) **no se sube** al repositorio a
-> propósito, igual que en el Parcial 3: se clona desde su repositorio oficial. Todo lo nuestro sí está aquí:
-> `Dockerfile` y `docker-compose.yml` (despliegue), `custom-addons/` (los 3 plugins migrados), `scripts/` y `docs/`.
-> Para levantarlo: [sección 7](#7-cómo-levantarlo) (4 comandos) y luego [CONFIGURACION.md](docs/CONFIGURACION.md).
+> propósito, igual que en el Parcial 3. **No hace falta pedírnoslo:** se descarga del repositorio oficial
+> (https://github.com/odoo/odoo, rama 19.0) con uno de los comandos de la [sección 7](#7-cómo-levantarlo), y el
+> `Dockerfile` construye la imagen a partir de esa carpeta. Todo lo nuestro sí está aquí: `Dockerfile` y
+> `docker-compose.yml` (despliegue), `custom-addons/` (los 3 plugins migrados), `scripts/` y `docs/`.
 
 > Proyecto académico del curso de Arquitectura de Software. Los addons de `custom-addons/` pertenecen a su
 > autor (luissalvador1987, licencia OPL-1) y se incluyen solo con fines educativos, migrados a Odoo 19.
@@ -32,7 +40,7 @@ https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Par
 | Documento | Contenido | Autor |
 |---|---|---|
 | [docs/ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md) | Cómo Odoo carga un plugin, dependencias de los 3 addons, puntos de extensión, **todos los cambios de la migración 18 → 19**, comparación con el Parcial 2 | Lourdes |
-| [docs/CONFIGURACION.md](docs/CONFIGURACION.md) | Cómo dejar una base con empresa peruana de prueba, con comandos (≈10 min) | Cristhopher |
+| [docs/CONFIGURACION.md](docs/CONFIGURACION.md) | Cómo dejar una base con empresa peruana de prueba, con comandos (≈10 min) | Cristopher |
 | [docs/PRUEBAS.md](docs/PRUEBAS.md) | Plan y resultados de las pruebas, hallazgos y limitaciones | Juan |
 | [docs/evidencias/](docs/evidencias/) | Capturas, XML firmado, CDR y PDF de las pruebas | Todos |
 
@@ -65,7 +73,7 @@ El detalle está en [ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md).
 |---|---|---|
 | **Andy** | `pe_edi_sunat`: manifiesto, seguridad, modelos, vistas y reporte | Integración (revisión y merge de los Pull Requests), Docker, prueba final |
 | **Lourdes** | `pe_edi_sunat/tools/` y `pe_pos_edi_sunat`; wkhtmltopdf en el `Dockerfile` | [ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md) |
-| **Cristhopher** | `l10n_pe_accounting_pro`: manifiesto, seguridad, modelos y datos | Base de prueba (`scripts/configurar_base_prueba.py`) y [CONFIGURACION.md](docs/CONFIGURACION.md) |
+| **Cristopher** | `l10n_pe_accounting_pro`: manifiesto, seguridad, modelos y datos | Base de prueba (`scripts/configurar_base_prueba.py`) y [CONFIGURACION.md](docs/CONFIGURACION.md) |
 | **Juan** | `l10n_pe_accounting_pro`: vistas, asistentes y reportes | [PRUEBAS.md](docs/PRUEBAS.md) |
 
 ### Principales cambios de la migración (detalle en [ARQUITECTURA-PLUGIN.md §5](docs/ARQUITECTURA-PLUGIN.md))
@@ -135,17 +143,24 @@ parcial4-odoo/
 
 ## 7. Cómo levantarlo
 
-Requisitos: Git y Docker Desktop.
+Requisitos: Git y Docker Desktop (con el motor corriendo). En PowerShell:
 
 ```powershell
+# 1. Este repositorio (nuestros archivos)
 git clone https://github.com/MiguelAndy/Parcial4Odoo.git parcial4-odoo
 cd parcial4-odoo
+
+# 2. El código de Odoo 19 desde su repositorio OFICIAL (crea la carpeta odoo/; tarda unos minutos)
 git clone --depth 1 --branch 19.0 https://github.com/odoo/odoo.git
+
+# 3. Construir la imagen y levantar Odoo + PostgreSQL (la primera vez, unos 10 minutos)
 docker compose up -d --build
 ```
 
-Luego sigue [CONFIGURACION.md](docs/CONFIGURACION.md): crear la base `parcial4` con país Perú, instalar los
-3 addons y cargar la empresa de prueba. Comandos útiles:
+Cuando `docker compose ps` muestre `odoo4-app` y `odoo4-db` en ejecución, abrir http://localhost:8069 y seguir
+[CONFIGURACION.md](docs/CONFIGURACION.md): crear la base `parcial4` con país Perú (contraseña maestra `admin123`),
+instalar los 3 addons y cargar la empresa de prueba con el script (≈10 minutos). Para repetir las pruebas, usar
+[PRUEBAS.md](docs/PRUEBAS.md) y la [sección 5](#5-prueba-final-integrada). Comandos útiles:
 
 ```powershell
 docker compose logs -f odoo          # ver el log
