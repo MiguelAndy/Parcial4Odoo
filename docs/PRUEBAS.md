@@ -30,9 +30,9 @@ Las capturas nuevas van en `docs/evidencias/pruebas-<ID>-<descripcion>.png`.
 
 | ID | Caso | Pasos | Resultado esperado | Estado | Evidencia |
 |---|---|---|---|---|---|
-| P-01 | Instalar `pe_edi_sunat` | Aplicaciones → buscar *Facturación Electrónica SUNAT* → Activar | Instala sin errores; aparece Contabilidad → Configuración → *Facturación Electrónica SUNAT* | ✅ | [05](evidencias/05-andy-ajustes-sunat.png) |
-| P-02 | Instalar `l10n_pe_accounting_pro` | Aplicaciones → *Contabilidad Perú* → Activar | Instala sin errores y respeta `depends` (`pe_edi_sunat` ya instalado); aparece el menú *Contabilidad Perú* | ✅ | [config-01](evidencias/config-01-ajustes-contabilidad-peru.png) |
-| P-03 | Instalar `pe_pos_edi_sunat` | Aplicaciones → *POS Facturación Electrónica* → Activar | Instala sin errores; el POS muestra la sección SUNAT en su configuración | ✅ | [01](evidencias/01-pos-ticket-B001.png) |
+| P-01 | Instalar `pe_edi_sunat` | Aplicaciones → *Perú - Facturación Electrónica SUNAT (Conexión Directa)* → Activar | Instala sin errores; aparece Contabilidad → Configuración → *Facturación Electrónica SUNAT* | ✅ | [05](evidencias/05-andy-ajustes-sunat.png) |
+| P-02 | Instalar `l10n_pe_accounting_pro` | Aplicaciones → *Perú - Contabilidad Avanzada (SUNAT Pro)* → Activar | Instala sin errores y respeta `depends` (`pe_edi_sunat` ya instalado); aparece el menú *Contabilidad Perú* | ✅ | [config-01](evidencias/config-01-ajustes-contabilidad-peru.png) |
+| P-03 | Instalar `pe_pos_edi_sunat` | Aplicaciones → *Perú - Facturación Electrónica SUNAT desde el Punto de Venta* → Activar | Instala sin errores; el POS muestra la sección SUNAT en su configuración | ✅ | [01](evidencias/01-pos-ticket-B001.png) |
 | P-04 | Actualizar los 3 addons | Comando `-u` de la sección 0 y revisar `docker compose logs odoo` | Sin líneas `ERROR` ni `WARNING` de vistas, acciones o accesos | ⬜ | `pruebas-P04-log-actualizacion.png` |
 
 ## 2. `pe_edi_sunat` – Facturación electrónica
@@ -46,7 +46,7 @@ Las capturas nuevas van en `docs/evidencias/pruebas-<ID>-<descripcion>.png`.
 | P-14 | PDF con QR | Factura aceptada → *Imprimir* | Representación impresa con QR y hash | ✅ | [03](evidencias/03-pdf-F001-qr.png) |
 | P-15 | Boleta | Diario *Boletas*, cliente DNI → Confirmar → Enviar | Número `B001-...`, tipo (03), aceptada | ⬜ | `pruebas-P15-boleta.png` |
 | P-16 | Nota de crédito | Factura aceptada → *Nota de crédito* → motivo `01` → Confirmar → Enviar | Tipo (07), referencia a la factura, aceptada | ⬜ | `pruebas-P16-nota-credito.png` |
-| P-17 | Log técnico | Menú SUNAT → *Registro técnico* | Una línea por cada generación y envío, con su resultado | ⬜ | `pruebas-P17-log.png` |
+| P-17 | Log técnico | *Facturación Electrónica SUNAT* → Configuración → *Registro técnico* | Una línea por cada generación y envío, con su resultado | ⬜ | `pruebas-P17-log.png` |
 
 ## 3. `pe_pos_edi_sunat` – Punto de Venta
 
@@ -54,7 +54,7 @@ Las capturas nuevas van en `docs/evidencias/pruebas-<ID>-<descripcion>.png`.
 |---|---|---|---|---|---|
 | P-20 | Venta sin cliente | *Tienda Lima* → *Arroz Costeño 5kg* → Efectivo → Validar | Se asigna *CLIENTES VARIOS* y se emite boleta `B001-...` | ✅ | [01](evidencias/01-pos-ticket-B001.png) |
 | P-21 | Venta a cliente con RUC | Seleccionar *CLIENTE DE PRUEBA SAC* → cobrar | Se emite factura `F001-...` | ⬜ | `pruebas-P21-pos-factura.png` |
-| P-22 | Estado SUNAT de la orden | Punto de Venta → Pedidos → abrir la orden | Muestra número de comprobante y estado SUNAT; *Reintentar* si quedó *Por enviar* | ⬜ | `pruebas-P22-pos-orden.png` |
+| P-22 | Estado SUNAT de la orden | Punto de Venta → Pedidos → abrir la orden | Muestra número de comprobante y estado SUNAT; botón *Reintentar envío SUNAT* si quedó *Por enviar* | ⬜ | `pruebas-P22-pos-orden.png` |
 
 > Nota P-20: en la captura el ticket dice *"Aún no confirmado por SUNAT"* y no imprime el QR. La
 > boleta se generó, pero al momento de imprimir todavía no estaba aceptada.
@@ -81,7 +81,7 @@ Cada menú debe abrir su lista o formulario sin error.
 | ID | Caso | Pasos | Resultado esperado | Estado | Evidencia |
 |---|---|---|---|---|---|
 | P-40 | Detracción automática | Factura con *Servicio de mantenimiento* (SPOT 037, 12 %) → Confirmar | Pestaña *Perú - Contabilidad Pro* con detracción del 12 % | ✅ | [config-04](evidencias/config-04-detraccion.png) |
-| P-41 | Registrar depósito de detracción | En esa línea → *Registrar depósito* → N° de constancia y fecha | Estado *Depositada*, con constancia y fecha | ⬜ | `pruebas-P41-deposito-detraccion.png` |
+| P-41 | Registrar depósito de detracción | En esa línea → *Registrar depósito* → N° de constancia y fecha | Estado *Depositado*, con constancia y fecha | ⬜ | `pruebas-P41-deposito-detraccion.png` |
 | P-42 | Registro de Ventas | Confirmar una factura de venta | Línea en PLE → Registro de Ventas | ✅ | [config-05](evidencias/config-05-registro-ventas.png) |
 | P-43 | Registro de Compras | Factura de proveedor `F001-00000123` → Confirmar | Línea en PLE → Registro de Compras | ⬜ | `pruebas-P43-registro-compras.png` |
 | P-44 | Exportar PLE de ventas | PLE → *Exportar TXT* → Ventas, periodo `202612` | Descarga `LE2000000000120261200140100001111.txt` (33 caracteres); cada fila empieza con `20261200|` | ⬜ | `pruebas-P44-ple-ventas.png` |
