@@ -27,6 +27,35 @@ class L10nPeAccountingClosingWizard(models.TransientModel):
 
     currency_id = fields.Many2one(related='company_id.currency_id')
 
+    def _check_period(self):
+        self.ensure_one()
+        period = (self.period or '').strip()
+        if len(period) != 6 or not period.isdigit() or not 1 <= int(period[4:]) <= 12:
+            raise UserError(_("El periodo debe tener el formato AAAAMM (por ejemplo 202612)."))
+
+    def _get_general_journal(self):
+        self.ensure_one()
+        journal = self.env['account.journal'].search(
+            [('type', '=', 'general'), ('company_id', '=', self.company_id.id)], limit=1)
+        if not journal:
+            raise UserError(_(
+                "No hay un diario de tipo 'Varios' (general) para %s. Créalo en "
+                "Contabilidad > Configuración > Diarios.") % self.company_id.name)
+        return journal
+
+    def _check_not_already_done(self, log_field, label):
+        """Evita generar dos veces el mismo asiento de cierre en un periodo: si el log ya
+        apunta a un asiento contabilizado, hay que cancelarlo antes de volver a generarlo."""
+        self.ensure_one()
+        log = self.env['l10n_pe_accounting.closing.log'].search([
+            ('company_id', '=', self.company_id.id), ('period', '=', self.period)], limit=1)
+        move = log[log_field] if log else False
+        if move and move.state == 'posted':
+            raise UserError(_(
+                "Ya existe el asiento de %(label)s para el periodo %(period)s (%(move)s). "
+                "Si necesitas regenerarlo, primero restablécelo a borrador y cancélalo.",
+                label=label, period=self.period, move=move.display_name))
+
     def _get_log(self):
         self.ensure_one()
         log = self.env['l10n_pe_accounting.closing.log'].search([
@@ -37,15 +66,16 @@ class L10nPeAccountingClosingWizard(models.TransientModel):
             })
         return log
 
-    def _create_provision_move(self, label, base_amount, fraction, expense_account, payable_account):
+    def _create_provision_move(self, label, base_amount, fraction, expense_account, payable_account, log_field):
         self.ensure_one()
+        self._check_period()
+        self._check_not_already_done(log_field, label)
         if not expense_account or not payable_account:
             raise UserError(_("Configura la cuenta de gasto y la cuenta por pagar para %s.") % label)
         amount = self.currency_id.round(base_amount * fraction)
         if self.currency_id.is_zero(amount):
             raise UserError(_("El monto a provisionar para %s es cero.") % label)
-        journal = self.env['account.journal'].search(
-            [('type', '=', 'general'), ('company_id', '=', self.company_id.id)], limit=1)
+        journal = self._get_general_journal()
         move = self.env['account.move'].create({
             'move_type': 'entry', 'journal_id': journal.id, 'date': self.date,
             'ref': _("Provisión %s - %s") % (label, self.period),
@@ -60,21 +90,22 @@ class L10nPeAccountingClosingWizard(models.TransientModel):
     def action_provision_cts(self):
         move = self._create_provision_move(
             _("Provisión CTS"), self.cts_base_amount, 1.0 / 12,
-            self.cts_expense_account_id, self.cts_payable_account_id)
+            self.cts_expense_account_id, self.cts_payable_account_id, 'cts_move_id')
         self._get_log().write({'cts_move_id': move.id})
         return {'type': 'ir.actions.act_window_close'}
 
     def action_provision_gratification(self):
         move = self._create_provision_move(
             _("Provisión Gratificación"), self.gratification_base_amount, 1.0 / 6,
-            self.gratification_expense_account_id, self.gratification_payable_account_id)
+            self.gratification_expense_account_id, self.gratification_payable_account_id,
+            'gratification_move_id')
         self._get_log().write({'gratification_move_id': move.id})
         return {'type': 'ir.actions.act_window_close'}
 
     def action_provision_vacation(self):
         move = self._create_provision_move(
             _("Provisión Vacaciones"), self.vacation_base_amount, 1.0 / 12,
-            self.vacation_expense_account_id, self.vacation_payable_account_id)
+            self.vacation_expense_account_id, self.vacation_payable_account_id, 'vacation_move_id')
         self._get_log().write({'vacation_move_id': move.id})
         return {'type': 'ir.actions.act_window_close'}
 
@@ -82,6 +113,8 @@ class L10nPeAccountingClosingWizard(models.TransientModel):
         """Ajusta al tipo de cambio de cierre las cuentas por cobrar/pagar en moneda extranjera que
         siguen abiertas (no conciliadas), reconociendo la diferencia de cambio no realizada."""
         self.ensure_one()
+        self._check_period()
+        self._check_not_already_done('exchange_diff_move_id', _("diferencia de cambio"))
         company = self.company_id
         gain_account = company.income_currency_exchange_account_id
         loss_account = company.expense_currency_exchange_account_id
@@ -133,8 +166,7 @@ class L10nPeAccountingClosingWizard(models.TransientModel):
             'account_id': contra_account.id,
             'debit': -total if total < 0 else 0.0, 'credit': total if total > 0 else 0.0,
         }))
-        journal = self.env['account.journal'].search(
-            [('type', '=', 'general'), ('company_id', '=', company.id)], limit=1)
+        journal = self._get_general_journal()
         move = self.env['account.move'].create({
             'move_type': 'entry', 'journal_id': journal.id, 'date': self.date,
             'ref': _("Ajuste por diferencia de cambio - %s") % self.period, 'line_ids': move_lines,
