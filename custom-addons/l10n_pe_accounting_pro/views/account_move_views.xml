@@ -26,7 +26,9 @@
                       invisible="not l10n_pe_is_subject_to_detraction and move_type not in ('out_invoice','out_refund')">
                     <group string="Detracción (SPOT)" invisible="not l10n_pe_is_subject_to_detraction">
                         <field name="l10n_pe_detraction_ids" nolabel="1">
-                            <list editable="bottom" create="0">
+                            <!-- La detracción se crea al contabilizar y queda como constancia:
+                                 no se borra desde la factura. -->
+                            <list editable="bottom" create="0" delete="0">
                                 <field name="category_id"/>
                                 <field name="percentage"/>
                                 <field name="base_amount"/>
