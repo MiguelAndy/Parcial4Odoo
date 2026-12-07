@@ -33,6 +33,7 @@
                     <button name="%(l10n_pe_accounting_pro.action_plame_export_wizard)d" type="action"
                             string="Exportar TXT" class="oe_highlight"
                             context="{'default_period_id': id}"/>
+                    <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <group>
@@ -77,7 +78,7 @@
                 <field name="total_gross"/>
                 <field name="total_essalud"/>
                 <field name="total_net"/>
-                <field name="state"/>
+                <field name="state" widget="badge" decoration-success="state == 'exported'"/>
             </list>
         </field>
     </record>

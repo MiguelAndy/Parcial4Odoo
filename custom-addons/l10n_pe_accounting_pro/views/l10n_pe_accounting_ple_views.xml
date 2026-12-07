@@ -4,7 +4,9 @@
         <field name="name">l10n_pe_accounting.ple.purchase.line.list</field>
         <field name="model">l10n_pe_accounting.ple.purchase.line</field>
         <field name="arch" type="xml">
-            <list>
+            <!-- Las líneas del PLE se generan al contabilizar cada comprobante:
+                 no se crean a mano. -->
+            <list create="0">
                 <field name="period"/>
                 <field name="emission_date"/>
                 <field name="doc_type_code"/>
@@ -24,7 +26,7 @@
         <field name="name">l10n_pe_accounting.ple.sale.line.list</field>
         <field name="model">l10n_pe_accounting.ple.sale.line</field>
         <field name="arch" type="xml">
-            <list>
+            <list create="0">
                 <field name="period"/>
                 <field name="emission_date"/>
                 <field name="doc_type_code"/>

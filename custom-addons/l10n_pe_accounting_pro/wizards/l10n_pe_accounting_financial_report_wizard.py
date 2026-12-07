@@ -9,10 +9,10 @@ class L10nPeAccountingFinancialReportResultLine(models.TransientModel):
 
     wizard_id = fields.Many2one('l10n_pe_accounting.financial.report.wizard', ondelete='cascade')
     sequence = fields.Integer()
-    name = fields.Char()
+    name = fields.Char(string="Concepto")
     level = fields.Integer()
     bold = fields.Boolean()
-    amount = fields.Monetary(currency_field='currency_id')
+    amount = fields.Monetary(string="Importe", currency_field='currency_id')
     currency_id = fields.Many2one('res.currency')
 
 
@@ -27,7 +27,7 @@ class L10nPeAccountingFinancialReportWizard(models.TransientModel):
         ('pl', 'Estado de Resultados'),
         ('cf', 'Estado de Flujo de Efectivo (versión base)'),
         ('eq', 'Estado de Cambios en el Patrimonio (versión base)'),
-    ], required=True, default='bs')
+    ], string="Estado financiero", required=True, default='bs')
     date_from = fields.Date(string="Desde", default=lambda self: fields.Date.context_today(self).replace(
         month=1, day=1))
     date_to = fields.Date(string="Hasta / Al", default=fields.Date.context_today)
@@ -81,5 +81,6 @@ class L10nPeAccountingFinancialReportWizard(models.TransientModel):
         self.result_line_ids = vals
         return {
             'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id,
+            'name': dict(self._fields['report_type'].selection).get(self.report_type),
             'view_mode': 'form', 'target': 'new',
         }
