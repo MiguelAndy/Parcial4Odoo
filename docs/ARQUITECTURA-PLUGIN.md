@@ -119,6 +119,10 @@ sin tocar `tools/`: el cambio se hizo solo en la línea que escribe el archivo, 
 `models/pe_edi_despatch.py`. Se verificó serializando un XML con "Cámara de visión nocturna – diseño año 2026" en
 ISO-8859-1, releyéndolo y comparando su forma canónica: idéntica.
 
+Como `tools/` no depende de Odoo, se puede probar **aislado**, igual que el dominio del Parcial 2: tiene 13
+pruebas unitarias (Catálogo 05, firma válida después de guardar en ISO-8859-1, QR, nombre del archivo) que se
+ejecutan sin base de datos. Ver [PRUEBAS.md §9](PRUEBAS.md).
+
 ## 5. Migración de Odoo 18 a Odoo 19
 
 Los addons se escribieron para Odoo 18. Estos son los cambios necesarios, encontrados al instalar en Odoo 19 y leer el log:
@@ -205,7 +209,7 @@ cliente con RUC 20100000009, certificado de prueba generado con `scripts/generar
 | *Generar y enviar a SUNAT* | **Aceptado por SUNAT**, CDR código `0` |
 | XML descargado | Primera línea `<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?>`, nombre `20000000001-01-F001-00000003.xml` |
 
-Archivos en `evidencias/andy-F001-00000003/`: XML firmado, CDR y PDF con QR.
+Archivos en `resultados-finales/xml-firmado-F001-00000003/`: XML firmado, CDR y PDF con QR.
 
 ![Serie F001 en el diario de ventas](evidencias/04-andy-diario-serie-F001.png)
 

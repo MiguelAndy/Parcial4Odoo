@@ -37,8 +37,8 @@
                         </group>
                         <group>
                             <field name="invoice_ids" widget="many2many_tags"/>
-                            <field name="base_amount"/>
-                            <field name="rate"/>
+                            <field name="base_amount" readonly="state != 'draft'"/>
+                            <field name="rate" readonly="state != 'draft'"/>
                             <field name="retention_amount"/>
                             <field name="move_id" readonly="1"/>
                         </group>

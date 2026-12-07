@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 DETRACTION_MOVE_TYPES = ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')
 PERCEPTION_ISSUE_TYPES = ('out_invoice', 'out_refund')
@@ -78,6 +79,13 @@ class AccountMove(models.Model):
         perception.action_post()
 
     def action_post(self):
+        # H-2: un comprobante sin líneas (S/ 0.00) no debe contabilizarse ni llegar al PLE
+        for move in self:
+            if (move.is_invoice(include_receipts=False) and move.company_id.account_fiscal_country_id.code == 'PE'
+                    and not move.invoice_line_ids.filtered(lambda l: l.display_type == 'product')):
+                raise UserError(self.env._(
+                    "Este comprobante no tiene líneas. Agrega al menos un producto o servicio antes de "
+                    "confirmarlo."))
         for move in self:
             if move.state == 'draft' and move._l10n_pe_accounting_is_perception_applicable():
                 move._l10n_pe_accounting_apply_perception()
@@ -125,8 +133,9 @@ class AccountMove(models.Model):
         if not (is_purchase or is_sale):
             return
         model_name = 'l10n_pe_accounting.ple.purchase.line' if is_purchase else 'l10n_pe_accounting.ple.sale.line'
-        if self.env[model_name].search_count([('move_id', '=', self.id)]):
-            return
+        existing = self.env[model_name].search([('move_id', '=', self.id)], limit=1)
+        if existing and existing.state == 'exported':
+            return  # ya se informó a SUNAT: no se toca
 
         exclude_accounts = company.l10n_pe_perception_payable_account_id.ids
         base_taxed, base_exempt, isc_amount = self._l10n_pe_accounting_ple_base_split(exclude_accounts)
@@ -153,7 +162,12 @@ class AccountMove(models.Model):
                 'is_subject_to_detraction': bool(detraction),
                 'detraction_constancia': detraction.constancia_number if detraction else False,
             })
-        self.env[model_name].create(vals)
+        if existing:
+            # H-2: si la factura se volvió a borrador, se corrigió y se confirmó otra vez,
+            # la línea del PLE se actualiza en vez de quedarse con los importes viejos.
+            existing.write(vals)
+        else:
+            self.env[model_name].create(vals)
 
     # ------------------------------------------------------------------
     # Detracción (SPOT): se registra DESPUÉS de contabilizar, como un

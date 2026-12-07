@@ -45,6 +45,21 @@ class L10nPeAccountingPerception(models.Model):
             rec.perception_amount = rec.currency_id.round(rec.base_amount * rec.rate / 100.0) \
                 if rec.currency_id else round(rec.base_amount * rec.rate / 100.0, 2)
 
+    # H-4: mostrar el número (o "Borrador") en vez de "l10n_pe_accounting.perception,1"
+    @api.depends('number', 'state')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = rec.number or self.env._("Borrador #%s", rec.id or "")
+
+    # H-5: un comprobante contabilizado no se puede alterar (tasa, base, partner...)
+    _CAMPOS_BLOQUEADOS = {'direction', 'date', 'partner_id', 'base_amount', 'rate', 'invoice_id'}
+
+    def write(self, vals):
+        if self._CAMPOS_BLOQUEADOS & set(vals) and any(rec.state != 'draft' for rec in self):
+            raise UserError(self.env._(
+                "No se puede modificar un comprobante contabilizado o anulado. Anúlalo y crea uno nuevo."))
+        return super().write(vals)
+
     def action_post(self):
         for rec in self:
             rec._post_one()

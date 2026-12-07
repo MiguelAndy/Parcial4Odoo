@@ -57,7 +57,7 @@ class L10nPeAccountingPlamePeriod(models.Model):
                                      currency_field='currency_id')
     total_net = fields.Monetary(string="Total neto a pagar", compute='_compute_totals',
                                  currency_field='currency_id')
-    state = fields.Selection([('draft', 'Borrador'), ('exported', 'Exportado')], default='draft')
+    state = fields.Selection([('draft', 'Borrador'), ('exported', 'Exportado')], string="Estado", default='draft')
 
     # Odoo 19: models.Constraint reemplaza a la lista _sql_constraints
     _uniq_company_period = models.Constraint(

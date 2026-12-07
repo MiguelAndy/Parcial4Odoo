@@ -41,22 +41,24 @@ docker compose restart odoo
 | P-10 | Certificado digital | Estado **Vigente** | ✅ | [06](evidencias/06-andy-certificado-valido.png) |
 | P-11 | Serie del diario `F001` | Numeración `F001-00000001` | ✅ | [04](evidencias/04-andy-diario-serie-F001.png) |
 | P-12 | Factura enviada a SUNAT Beta | **Aceptado por SUNAT** (CDR código 0) | ✅ | [02](evidencias/02-factura-F001-aceptada.png), [07](evidencias/07-andy-factura-aceptada.png) |
-| P-13 | XML firmado y CDR | Archivos con nombre oficial SUNAT | ✅ | [carpeta](evidencias/andy-F001-00000003/) |
+| P-13 | XML firmado y CDR | Archivos con nombre oficial SUNAT | ✅ | [carpeta](resultados-finales/xml-firmado-F001-00000003/) |
 | P-14 | PDF con QR | Representación impresa con QR y hash | ✅ | [03](evidencias/03-pdf-F001-qr.png) |
-| P-15 | Boleta `B001` enviada | Tipo (03), aceptada | ⬜ | Opcional |
-| P-16 | Nota de crédito | Tipo (07), aceptada | ⬜ | Opcional |
-| P-17 | *Facturación Electrónica SUNAT* → Configuración → *Registro técnico* | Una línea por generación y envío | ⬜ | Opcional |
-| P-18 | XML con tildes y ñ (*"Cámara de visión nocturna – diseño año 2026"*) | Primera línea `encoding="ISO-8859-1"` (Manual del Programador SUNAT, p. 11) y **Aceptado por SUNAT** | ✅ | [XML](evidencias/andy-F001-00000003/) |
-| P-19 | Prueba final: factura a cliente con RUC en el diario *Facturas* | Tipo **(01) Factura** sin elegirlo a mano (H-3 corregido) | ✅ | [final-01](evidencias/final-01-factura-inafecta-aceptada.png) |
-| P-1A | Prueba final: línea **sin IGV** (inafecta, código 9998) | **Aceptado por SUNAT** con el Catálogo 05 corregido | ✅ | [final-01](evidencias/final-01-factura-inafecta-aceptada.png) |
-| P-1B | Prueba final: factura aceptada → *Restablecer a borrador* | El botón no aparece y Python lo bloquea | ✅ | [final-01](evidencias/final-01-factura-inafecta-aceptada.png) |
+| P-15 | Boleta `B001` enviada desde Facturación (cliente con DNI, diario *Boletas*) | Tipo (03), aceptada | ✅ B001-00000003 | [P15](resultados-finales/prueba-P15-boleta-aceptada.png) |
+| P-16 | Nota de crédito (*Factura rectificativa* de F001-00000002) | Tipo (07), aceptada | ✅ F001-00000008, CDR 0 | [P16](resultados-finales/prueba-P16-nota-credito.png) |
+| P-17 | *Facturación Electrónica SUNAT* → Configuración → *Registro técnico* | Una línea por generación y envío | ✅ | [P17](resultados-finales/prueba-P17-registro-tecnico.png) |
+| P-18 | XML con tildes y ñ (*"Cámara de visión nocturna – diseño año 2026"*) | Primera línea `encoding="ISO-8859-1"` (Manual del Programador SUNAT, p. 11) y **Aceptado por SUNAT** | ✅ | [XML](resultados-finales/xml-firmado-F001-00000003/) |
+| P-19 | Prueba final: factura a cliente con RUC en el diario *Facturas* | Tipo **(01) Factura** sin elegirlo a mano (H-3 corregido) | ✅ | [final-01](resultados-finales/final-01-factura-inafecta-aceptada.png) |
+| P-1A | Prueba final: línea **sin IGV** (inafecta, código 9998) | **Aceptado por SUNAT** con el Catálogo 05 corregido | ✅ | [final-01](resultados-finales/final-01-factura-inafecta-aceptada.png) |
+| P-1B | Prueba final: factura aceptada → *Restablecer a borrador* | El botón no aparece y Python lo bloquea | ✅ | [final-01](resultados-finales/final-01-factura-inafecta-aceptada.png) |
+| P-1C | Rechazo de SUNAT: el estado *Error/Rechazado* y el motivo se guardan | Notificación roja, estado y log guardados | ⬜ No reproducible en Beta | El ambiente Beta **aceptó** la factura con clave SOL `Mal` (F001-00000005) y con fecha futura (F001-00000007): no valida ni la clave ni la fecha. El arreglo está revisado en el código y se activa con cualquier rechazo real o sin conexión |
+| P-1D | Factura con IGV después de todos los cambios (serialización en `xml_signer.to_sunat_bytes`) | Aceptada; XML en ISO-8859-1 con la firma válida | ✅ F001-00000010 | Firma RSA verificada con una herramienta independiente |
 
 ## 3. `pe_pos_edi_sunat` – Punto de Venta (zona de Lourdes)
 
 | ID | Caso | Resultado esperado | Estado | Evidencia |
 |---|---|---|---|---|
 | P-20 | Venta sin cliente | Boleta `B001-...` a *CLIENTES VARIOS* | ✅ | [01](evidencias/01-pos-ticket-B001.png) |
-| P-21 | Venta a cliente con RUC | Factura `F001-...` | ⬜ | Opcional |
+| P-21 | Venta en el POS a cliente con RUC | Factura `F001-...` | ✅ F001-00000009 | [ticket](resultados-finales/prueba-P21-pos-factura-ruc.png), [PDF](resultados-finales/prueba-P21-pdf-factura-pos.pdf) |
 | P-22 | Orden → *Reintentar envío SUNAT* | Estado SUNAT de la orden | ⬜ | Opcional |
 
 ## 4. `l10n_pe_accounting_pro` – Menús
@@ -111,17 +113,17 @@ docker compose restart odoo
 | `wizards/l10n_pe_accounting_financial_report_wizard.py` | Título del reporte en la ventana (antes "Odoo") y columnas en español | P-57 |
 | `wizards/..._retention_pay_wizard.py`, `..._perception_received_wizard.py` | Etiqueta *Proveedor* (antes "Partner") | P-47, P-49 |
 
-## 7. Hallazgos durante las pruebas (no corregidos; fuera de la zona de Juan)
+## 7. Hallazgos durante las pruebas (todos corregidos)
 
 | # | Hallazgo | Zona | Evidencia |
 |---|---|---|---|
 | H-1 | En PowerShell 5, `Get-Content script.py \| docker compose exec -T ...` daña tildes y eñes: se guardó *"Arroz Coste??o 5kg"*, *"Banco de la Naci??n"* y *"Tingo Mar??a"* (se corrigieron a mano). Solución: ejecutar antes `$OutputEncoding = [Console]::InputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding`. **✅ Corregido:** en la prueba final se vio que eso no basta (salió *"Arroz CosteÃ±o"*): PowerShell 5 también **lee** el archivo como Windows-1252. Ahora los comandos usan `Get-Content -Encoding UTF8`, el script no tiene tildes en sus cadenas (`\u00f1`) y repara los nombres dañados | `CONFIGURACION.md` / script (Cristhopher) | [H-1](evidencias/hallazgo-tildes-script.png) |
-| H-2 | Se pudo confirmar una factura **sin líneas** (F001-00000001, S/ 0.00). Su línea del PLE queda en 0 y el módulo no la actualiza si la factura se vuelve a confirmar | `models/account_move.py` (Cristhopher) | [H-2](evidencias/hallazgo-factura-sin-lineas.png) |
-| H-3 | En el diario *Facturas*, el cliente con RUC salió con tipo **(03) Boleta** y hubo que elegir (01) Factura a mano. **✅ Corregido** en `pe_edi_sunat`: la serie del diario decide el tipo (F### → 01, B### → 03); ver P-19 | `pe_edi_sunat` (Andy) | [final-01](evidencias/final-01-factura-inafecta-aceptada.png) |
-| H-4 | Retenciones y percepciones muestran el nombre técnico *l10n_pe_accounting.retention,1* en vez del número (falta `_rec_name`) | `models/` (Cristhopher) | [P48](evidencias/pruebas-P48-retencion.png) |
-| H-5 | La tasa de una retención ya contabilizada sigue editable | `models/` | [P48](evidencias/pruebas-P48-retencion.png) |
-| H-6 | Columnas en inglés: *Report Type, Name, Sign, State* (plantillas EEFF y periodos PLAME) | `models/` | [P36](evidencias/pruebas-P36-plantillas-eeff.png) |
-| H-7 | El TXT de PLAME trae valores internos (`employee`, `onp`) en vez de los códigos de las tablas de SUNAT | `wizards/` / modelos | [P52](evidencias/pruebas-P52-plame-txt.png) |
+| H-2 | Se pudo confirmar una factura **sin líneas** (F001-00000001, S/ 0.00). Su línea del PLE queda en 0 y el módulo no la actualiza si la factura se vuelve a confirmar. **✅ Corregido:** no se puede confirmar un comprobante sin líneas, y al volver a confirmar una factura su línea del PLE se actualiza (si aún no se exportó) | `models/account_move.py` (Cristhopher) | [antes](evidencias/hallazgo-factura-sin-lineas.png), [después](resultados-finales/prueba-H2-sin-lineas.png) |
+| H-3 | En el diario *Facturas*, el cliente con RUC salió con tipo **(03) Boleta** y hubo que elegir (01) Factura a mano. **✅ Corregido** en `pe_edi_sunat`: la serie del diario decide el tipo (F### → 01, B### → 03); ver P-19 | `pe_edi_sunat` (Andy) | [final-01](resultados-finales/final-01-factura-inafecta-aceptada.png) |
+| H-4 | Retenciones y percepciones muestran el nombre técnico *l10n_pe_accounting.retention,1* en vez del número (falta `_rec_name`). **✅ Corregido:** muestran su número, o *Borrador #id* si aún no tienen | `models/` (Cristhopher) | [P48](evidencias/pruebas-P48-retencion.png) |
+| H-5 | La tasa de una retención ya contabilizada sigue editable. **✅ Corregido:** en retenciones y percepciones contabilizadas o anuladas no se pueden cambiar tasa, base, fecha, partner ni comprobantes (Python + campos de solo lectura) | `models/`, `views/` | [P48](evidencias/pruebas-P48-retencion.png) |
+| H-6 | Columnas en inglés: *Report Type, Name, Sign, State* (plantillas EEFF y periodos PLAME). **✅ Corregido:** *Tipo de reporte, Nombre, Signo, Estado*, etc. | `models/` | [P36](evidencias/pruebas-P36-plantillas-eeff.png) |
+| H-7 | El TXT de PLAME trae valores internos (`employee`, `onp`) en vez de los códigos de las tablas de SUNAT. **✅ Corregido:** Tabla 8 (21 Empleado, 20 Obrero) y Tabla 11 (02 ONP, 21 Integra, 23 Profuturo, 24 Prima, 25 Habitat) | `wizards/` | [P52](evidencias/pruebas-P52-plame-txt.png) |
 
 El ejemplo de fila del TXT en [CONFIGURACION.md](CONFIGURACION.md) (sección 4) ya está actualizado: la fila
 empieza con `20261200|` y el archivo tiene el nombre de 33 caracteres.
@@ -138,16 +140,34 @@ empieza con `20261200|` y el archivo tiene el nombre de 33 caracteres.
   deshace la transacción (`pe_edi_sunat`).~~ **Corregido:** el botón ahora guarda el estado, el mensaje
   y el log, y muestra el error de SUNAT como notificación.
 
-## 9. Resumen
+## 9. Pruebas automáticas de `pe_edi_sunat/tools/`
+
+`tools/` no depende de Odoo, así que tiene **pruebas unitarias** que se ejecutan en segundos, sin base de datos
+([`custom-addons/pe_edi_sunat/tests_unitarios/test_tools.py`](../custom-addons/pe_edi_sunat/tests_unitarios/test_tools.py)):
+
+```powershell
+docker compose exec odoo python -m unittest discover -v -s /mnt/extra-addons/pe_edi_sunat/tests_unitarios
+```
+
+| Grupo | Qué comprueba | Pruebas |
+|---|---|---|
+| Catálogo 05 | Nombre y código UN/ECE de los 9 tributos; línea sin impuesto = 9998 INA FRE (el caso que SUNAT rechazaba) | 4 |
+| Firma + ISO-8859-1 | Primera línea `encoding="ISO-8859-1"`; tildes en Latin-1; digest y firma RSA válidos **después** del cambio de codificación; una alteración del texto se detecta | 5 |
+| Archivo, ZIP, QR, monto en letras | Nombre `RUC-TIPO-SERIE-NUMERO.xml`, ZIP con el XML, los 10 campos del QR y *"SON DIECISIETE CON 70/100 SOLES"* | 4 |
+| **Total** | | **13 ✅** ([captura](resultados-finales/prueba-unitarias-13-ok.png)) |
+
+## 10. Resumen
 
 | Grupo | Casos | ✅ | ❌ | ⬜ |
 |---|---|---|---|---|
 | Instalación | 4 | 4 | 0 | 0 |
-| `pe_edi_sunat` | 12 | 9 | 0 | 3 |
-| `pe_pos_edi_sunat` | 3 | 1 | 0 | 2 |
+| `pe_edi_sunat` | 14 | 13 | 0 | 1 |
+| `pe_pos_edi_sunat` | 3 | 2 | 0 | 1 |
 | `l10n_pe_accounting_pro` – menús | 10 | 10 | 0 | 0 |
 | `l10n_pe_accounting_pro` – asistentes y reportes | 18 | 16 | 0 | 2 |
-| **Total** | **47** | **40** | **0** | **7** |
+| **Total** | **49** | **45** | **0** | **4** |
+| Pruebas unitarias automáticas (§9) | 13 | 13 | 0 | 0 |
 
-Ningún caso falló. Los 7 no ejecutados son opcionales: envíos SUNAT adicionales y POS (zonas de
-Andy y Lourdes), periodo inválido del PLE y diferencia de cambio (requiere moneda extranjera).
+Ningún caso falló. Los 4 no ejecutados son: el rechazo de SUNAT (P-1C, el ambiente Beta no rechaza),
+el reintento desde el POS (P-22, necesita un envío fallido), el periodo inválido del PLE y la diferencia de
+cambio (requiere facturas en moneda extranjera). Además, las 13 pruebas unitarias de `tools/` pasan.

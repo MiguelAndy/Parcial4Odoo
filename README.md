@@ -29,13 +29,18 @@ https://github.com/luissalvador1987/l10n_pe_accounting_pro al despliegue del Par
 | Resultado | Detalle | Evidencia |
 |---|---|---|
 | ✅ Los 3 addons **migrados de Odoo 18 a 19** e instalados en el despliegue del Parcial 3 | Sin modificar el código de Odoo: solo se agregó la carpeta `custom-addons/` al `addons_path` | [PRUEBAS.md §1](docs/PRUEBAS.md) |
-| ✅ **Factura electrónica aceptada por SUNAT** (ambiente Beta) | `F001-00000003` (base `parcial4`): XML UBL 2.1 en **ISO-8859-1**, firmado, enviado por SOAP, CDR código `0` | [evidencias/andy-F001-00000003](docs/evidencias/andy-F001-00000003/) |
+| ✅ **Factura electrónica aceptada por SUNAT** (ambiente Beta) | `F001-00000003` (base `parcial4`): XML UBL 2.1 en **ISO-8859-1**, firmado, enviado por SOAP, CDR código `0` | [XML, CDR y PDF](docs/resultados-finales/xml-firmado-F001-00000003/) |
 | ✅ **Boleta desde el Punto de Venta** | `B001-00000001` con QR en el ticket | [ticket](docs/evidencias/01-pos-ticket-B001.png) |
 | ✅ **Contabilidad peruana** (`l10n_pe_accounting_pro`) | Registros de Ventas y Compras, PLE, detracciones, retenciones, percepciones, PLAME, cierre y estados financieros | [PRUEBAS.md §4–5](docs/PRUEBAS.md) |
-| ✅ **Plan de pruebas** | 47 casos: **40 pasaron, 0 fallaron**, 7 opcionales no ejecutados | [PRUEBAS.md §9](docs/PRUEBAS.md) |
+| ✅ **Plan de pruebas** | 49 casos: **45 pasaron, 0 fallaron**, 4 no ejecutables en el ambiente de prueba; boleta, nota de crédito y factura desde el POS aceptadas por SUNAT | [PRUEBAS.md §9](docs/PRUEBAS.md) |
+| ✅ **13 pruebas unitarias automáticas** de `tools/` (Catálogo 05, firma válida en ISO-8859-1, QR, nombre del archivo) | Se ejecutan en segundos, sin base de datos | [PRUEBAS.md §9](docs/PRUEBAS.md) |
+| ✅ **Hallazgos de las pruebas** (H-1 a H-7) | Todos corregidos | [PRUEBAS.md §7](docs/PRUEBAS.md) |
 | ✅ **Prueba final integrada** | Base nueva `parcial4final`, los 3 addons instalados de cero, facturas aceptadas, POS y Registro de Ventas | [Sección 5](#5-prueba-final-integrada) |
 
 ## 2. Documentación
+
+> **Resultados finales en un solo lugar:** [docs/resultados-finales/](docs/resultados-finales/) reúne las pruebas
+> unitarias, la prueba final integrada, las pruebas de SUNAT (factura, boleta, nota de crédito, POS) y el XML firmado.
 
 | Documento | Contenido | Autor |
 |---|---|---|
@@ -90,7 +95,7 @@ El detalle está en [ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md).
 | Norma SUNAT | XML en **ISO-8859-1** (Manual del Programador, p. 11), no UTF-8 |
 | Bug original | Descarga del XML/CDR con el nombre oficial `RUC-TIPO-SERIE-NUMERO` |
 
-### Seguridad y correcciones finales (`pe_edi_sunat`)
+### Seguridad y correcciones finales
 
 | Riesgo | Corrección |
 |---|---|
@@ -98,6 +103,7 @@ El detalle está en [ARQUITECTURA-PLUGIN.md](docs/ARQUITECTURA-PLUGIN.md).
 | La **clave SOL**, el *Client Secret* GRE y la **contraseña del certificado** se podían leer por RPC con cualquier usuario interno | Los campos solo los lee el grupo *Administrador de Facturación Electrónica*; la emisión los usa con `sudo()` |
 | En el diario de facturas, un cliente con RUC salía con tipo **(03) Boleta** (hallazgo H-3) | La serie del diario manda: `F###` → (01) Factura, `B###` → (03) Boleta |
 | Si SUNAT rechazaba un envío, el estado *Error/Rechazado*, el mensaje y el log se perdían (el error deshacía la transacción) | El botón captura el rechazo, guarda todo y muestra el error de SUNAT como notificación |
+| `l10n_pe_accounting_pro`: se podía confirmar una factura sin líneas; retenciones con nombre técnico y tasa editable tras contabilizar; columnas en inglés; TXT de PLAME con valores internos (H-2, H-4 a H-7) | Bloqueo de comprobantes sin líneas y de retenciones/percepciones contabilizadas, número visible, etiquetas en español y códigos de las Tablas 8 y 11 de SUNAT |
 | Una línea sin IGV (inafecta, exonerada, ISC) se enviaba con un código que no está en el **Catálogo 05** y SUNAT la rechazaba | `tools/ubl_invoice_builder.py` usa la tabla completa del Catálogo 05 (nombre y código UN/ECE 5153 de cada tributo) |
 
 ## 5. Prueba final integrada
@@ -109,12 +115,12 @@ los 3 addons instalados por consola en orden de `depends`, configurada con `scri
 | # | Prueba | Resultado | Evidencia |
 |---|---|---|---|
 | 1 | Instalar `pe_edi_sunat`, `l10n_pe_accounting_pro` y `pe_pos_edi_sunat` en una base nueva | ✅ Sin errores | Consola |
-| 2 | Factura en el diario *Facturas* a cliente con RUC | ✅ Sale sola como **(01) Factura**, serie F001 (H-3 corregido) | [final-01](docs/evidencias/final-01-factura-inafecta-aceptada.png) |
-| 3 | `F001-00000001` con una línea **sin IGV** (inafecta, código 9998) | ✅ **Aceptado por SUNAT** (antes SUNAT la rechazaba: *"Valor no se encuentra en el catalogo: 05"*) | [final-01](docs/evidencias/final-01-factura-inafecta-aceptada.png) |
-| 4 | Factura aceptada: ¿se puede volver a borrador? | ✅ No: el botón *Restablecer a borrador* desaparece y Python lo bloquea | [final-01](docs/evidencias/final-01-factura-inafecta-aceptada.png) |
-| 5 | `F001-00000002` con **IGV 18 %** (base 15,00 + IGV 2,70 = 17,70) | ✅ **Aceptado por SUNAT** | [final-02](docs/evidencias/final-02-factura-igv-aceptada.png) |
-| 6 | Venta en el POS *Tienda Lima* | ✅ Boleta **B001-00000002** con QR; el producto sale como *Arroz Costeño 5kg* (tildes reparadas) | [final-03](docs/evidencias/final-03-pos-boleta.png) |
-| 7 | *Contabilidad Perú → Registro de Ventas* | ✅ Las dos facturas aparecen solas (tipo 01, periodo 202612, IGV correcto): los plugins trabajan juntos | [final-04](docs/evidencias/final-04-registro-ventas.png) |
+| 2 | Factura en el diario *Facturas* a cliente con RUC | ✅ Sale sola como **(01) Factura**, serie F001 (H-3 corregido) | [final-01](docs/resultados-finales/final-01-factura-inafecta-aceptada.png) |
+| 3 | `F001-00000001` con una línea **sin IGV** (inafecta, código 9998) | ✅ **Aceptado por SUNAT** (antes SUNAT la rechazaba: *"Valor no se encuentra en el catalogo: 05"*) | [final-01](docs/resultados-finales/final-01-factura-inafecta-aceptada.png) |
+| 4 | Factura aceptada: ¿se puede volver a borrador? | ✅ No: el botón *Restablecer a borrador* desaparece y Python lo bloquea | [final-01](docs/resultados-finales/final-01-factura-inafecta-aceptada.png) |
+| 5 | `F001-00000002` con **IGV 18 %** (base 15,00 + IGV 2,70 = 17,70) | ✅ **Aceptado por SUNAT** | [final-02](docs/resultados-finales/final-02-factura-igv-aceptada.png) |
+| 6 | Venta en el POS *Tienda Lima* | ✅ Boleta **B001-00000002** con QR; el producto sale como *Arroz Costeño 5kg* (tildes reparadas) | [final-03](docs/resultados-finales/final-03-pos-boleta.png) |
+| 7 | *Contabilidad Perú → Registro de Ventas* | ✅ Las dos facturas aparecen solas (tipo 01, periodo 202612, IGV correcto): los plugins trabajan juntos | [final-04](docs/resultados-finales/final-04-registro-ventas.png) |
 
 **Hallazgo corregido:** en la primera venta (B001-00000001) el producto apareció como *"Arroz CosteÃ±o 5kg"* (hallazgo H-1 de
 [PRUEBAS.md](docs/PRUEBAS.md)). No era un error de los addons: PowerShell 5 **lee** el script con la codificación de
@@ -131,7 +137,7 @@ parcial4-odoo/
 ├── odoo.docker.conf         ← addons_path = núcleo + /mnt/extra-addons
 ├── odoo.local.conf          ← addons_path = núcleo + ..\custom-addons (instalación nativa)
 ├── custom-addons/           ← LOS PLUGINS (migrados a Odoo 19)
-│   ├── pe_edi_sunat/
+│   ├── pe_edi_sunat/        ← incluye tests_unitarios/ (13 pruebas de tools/)
 │   ├── l10n_pe_accounting_pro/
 │   └── pe_pos_edi_sunat/
 ├── scripts/
@@ -165,6 +171,8 @@ instalar los 3 addons y cargar la empresa de prueba con el script (≈10 minutos
 ```powershell
 docker compose logs -f odoo          # ver el log
 docker compose restart odoo          # tras cambiar archivos .py
+# pruebas unitarias de tools/ (13, sin base de datos)
+docker compose exec odoo python -m unittest discover -v -s /mnt/extra-addons/pe_edi_sunat/tests_unitarios
 # instalar (-i) o actualizar (-u) un addon
 docker compose exec odoo python odoo-bin -c /etc/odoo/odoo.conf -d parcial4 -u pe_edi_sunat --stop-after-init --no-http
 ```
