@@ -32,9 +32,9 @@
               parent="account.account_account_menu" action="action_account_tag"
               groups="account.group_account_manager" sequence="10"/>
     <menuitem id="menu_l10n_pe_accounting_bank_statement" name="Extractos bancarios"
-              parent="account.account_banks_menu" action="account.action_bank_statement_tree"
-              groups="account.group_account_manager" sequence="2"/>
+              parent="account.account_account_menu" action="account.action_bank_statement_tree"
+              groups="account.group_account_manager" sequence="11"/>
     <menuitem id="menu_l10n_pe_accounting_cash_register" name="Cajas registradoras"
-              parent="account.account_banks_menu" action="account.action_view_bank_statement_tree"
-              groups="account.group_account_manager" sequence="4"/>
+              parent="account.account_account_menu" action="account.action_view_bank_statement_tree"
+              groups="account.group_account_manager" sequence="12"/>
 </odoo>
