@@ -22,6 +22,8 @@ class L10nPeAccountingDetractionCategory(models.Model):
     active = fields.Boolean(default=True)
     note = fields.Char(string="Nota")
 
-    _sql_constraints = [
-        ('uniq_code', 'unique(code)', 'Ya existe una categoría de detracción con ese código.'),
-    ]
+    # Odoo 19: models.Constraint reemplaza a la lista _sql_constraints
+    _uniq_code = models.Constraint(
+        'unique(code)',
+        'Ya existe una categoría de detracción con ese código.',
+    )
