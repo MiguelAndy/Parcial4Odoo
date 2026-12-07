@@ -78,7 +78,7 @@ class L10nPeAccountingClosingWizard(models.TransientModel):
         journal = self._get_general_journal()
         move = self.env['account.move'].create({
             'move_type': 'entry', 'journal_id': journal.id, 'date': self.date,
-            'ref': _("Provisión %s - %s") % (label, self.period),
+            'ref': "%s - %s" % (label, self.period),
             'line_ids': [
                 (0, 0, {'name': label, 'account_id': expense_account.id, 'debit': amount, 'credit': 0.0}),
                 (0, 0, {'name': label, 'account_id': payable_account.id, 'debit': 0.0, 'credit': amount}),
