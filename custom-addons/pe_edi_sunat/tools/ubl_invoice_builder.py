@@ -183,13 +183,19 @@ def _line_tax_info(move, line):
 
 
 def _tax_category_and_scheme(tax):
-    unece = (tax.l10n_pe_edi_unece_category if tax else False) or 'S'
     tributo = (tax.l10n_pe_edi_tax_code if tax else False) or '9998'
-    scheme_name = {
-        '1000': 'IGV', '1016': 'IVAP', '2000': 'ISC', '7152': 'ICBPER',
-        '9995': 'EXP', '9996': 'GRA', '9997': 'EXO', '9998': 'INA',
-    }.get(tributo, 'OTROS')
-    tax_type_code = 'VAT' if tributo in ('1000', '1016') else 'FRE' if tributo == '9996' else 'OTH'
+    # SUNAT Catálogo 05 (Códigos de tipos de tributos): código -> (nombre, UN/ECE 5153).
+    # Antes todo lo que no era IGV/IVAP/GRA salía con 'OTH' y SUNAT rechazaba, p. ej., una
+    # línea sin impuesto (9998 INA debe ir con 'FRE'): "Valor no se encuentra en el catalogo: 05".
+    scheme_name, tax_type_code = {
+        '1000': ('IGV', 'VAT'), '1016': ('IVAP', 'VAT'), '2000': ('ISC', 'EXC'),
+        '7152': ('ICBPER', 'OTH'), '9995': ('EXP', 'FRE'), '9996': ('GRA', 'FRE'),
+        '9997': ('EXO', 'VAT'), '9998': ('INA', 'FRE'), '9999': ('OTROS', 'OTH'),
+    }.get(tributo, ('OTROS', 'OTH'))
+    # UN/ECE 5305 según el tributo: S gravado, E exonerado, O inafecto, G exportación, Z gratuito.
+    unece = (tax.l10n_pe_edi_unece_category if tax else False) or {
+        '9995': 'G', '9996': 'Z', '9997': 'E', '9998': 'O',
+    }.get(tributo, 'S')
     # SUNAT Catálogo 07 (Tipo de Afectación del IGV) — required on every tax
     # category, not just informational. Covers the standard "Gravado -
     # Operación Onerosa" case exactly (confirmed against the real Beta

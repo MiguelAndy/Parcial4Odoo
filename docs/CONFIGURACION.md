@@ -69,13 +69,14 @@ debe devolver `pe`.
 **2.4. Generar el certificado de prueba** (queda dentro del contenedor, no en el repositorio):
 
 ```powershell
-Get-Content scripts\generar_certificado_prueba.py | docker compose exec -T odoo python -
+Get-Content -Encoding UTF8 scripts\generar_certificado_prueba.py | docker compose exec -T odoo python -
 ```
 
 **2.5. Configurar la empresa, los diarios, SUNAT, Contabilidad Perú y el POS:**
 
 ```powershell
-Get-Content scripts\configurar_base_prueba.py | docker compose exec -T odoo python odoo-bin shell -c /etc/odoo/odoo.conf -d parcial4 --no-http
+$OutputEncoding = [Console]::InputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding
+Get-Content -Encoding UTF8 scripts\configurar_base_prueba.py | docker compose exec -T odoo python odoo-bin shell -c /etc/odoo/odoo.conf -d parcial4 --no-http
 ```
 
 Salida esperada:
@@ -94,6 +95,12 @@ Configurando la base 'parcial4'...
   ✔ Punto de Venta 'Tienda Lima': factura F001, boleta B001, cliente genérico CLIENTES VARIOS
 Listo. Entra a http://localhost:8069 con admin / admin.
 ```
+
+> **Tildes y eñes en PowerShell 5 (hallazgo H-1, corregido).** Sin `-Encoding UTF8`, PowerShell 5 lee el script
+> con la codificación de Windows y nombres como *Arroz Costeño* llegan a Odoo como *"Arroz CosteÃ±o"*. Por eso los
+> comandos usan `Get-Content -Encoding UTF8` y la línea `$OutputEncoding`. Además, el script ya no tiene tildes en
+> sus cadenas (usa `\u00f1`, etc.), así que funciona aunque se olvide esa línea, y **repara** los nombres
+> dañados por versiones anteriores al volver a ejecutarlo.
 
 El script **se puede ejecutar varias veces**: busca cada registro antes de crearlo, así que no duplica
 nada. Sirve también para "reparar" la configuración si alguien la cambió a mano.
@@ -173,10 +180,10 @@ Al confirmarla, `l10n_pe_accounting_pro` crea solo la **detracción** (12 % de S
 
 ![Registro de Ventas con la factura F001-00000001](evidencias/config-05-registro-ventas.png)
 
-Contenido del TXT exportado (`LE2000000000120261200140100001.txt`):
+Contenido del TXT exportado (`LE2000000000120261200140100001111.txt`, 33 caracteres según la nomenclatura SUNAT):
 
 ```
-202612|10|10|2026-12-07|01|F001|00000001|6|20100000009|CLIENTE DE PRUEBA SAC|1500.00|0.00|0.00|270.00|0.00|1770.00|PEN|1.000|||@
+20261200|1|1|2026-12-07|01|F001|00000001|6|20100000009|CLIENTE DE PRUEBA SAC|1500.00|0.00|0.00|270.00|0.00|1770.00|PEN|1.000|||@
 ```
 
 ## 5. Problemas frecuentes
@@ -189,5 +196,6 @@ Contenido del TXT exportado (`LE2000000000120261200140100001.txt`):
 | No aparece el menú *Contabilidad Perú* o *Facturación Electrónica SUNAT* | El usuario no tiene los grupos | Asignarlos en Ajustes → Usuarios (sección 3) o ejecutar el script |
 | Certificado en estado *Error* | Contraseña distinta de `123456` o archivo equivocado | Volver a generarlo (2.4) y ejecutar el script (2.5) |
 | *"No se encontró /var/lib/odoo/certificado_prueba.pfx"* al ejecutar el script | No se generó el certificado o se recreó el volumen `odoo-data` | Repetir 2.4 y luego 2.5 |
+| Tildes dañadas: *"Arroz CosteÃ±o 5kg"* o *"Banco de la NaciÃ³n"* | PowerShell 5 leyó el script sin `-Encoding UTF8` (H-1) | Volver a ejecutar 2.5 con los comandos de arriba: el script repara los nombres |
 | `Port 8069 is already allocated` al levantar Docker | El Parcial 3 sigue corriendo | `docker compose down` en la carpeta del Parcial 3 |
 | Al validar en el POS: *"No se ha podido encontrar Wkhtmltopdf"* | Imagen construida antes del PR #5 | `docker compose up -d --build` |

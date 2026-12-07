@@ -8,7 +8,7 @@ Requisitos previos (ver docs/CONFIGURACION.md):
      (queda en /var/lib/odoo/certificado_prueba.pfx dentro del contenedor).
 
 Uso (PowerShell, desde la carpeta del repositorio, con Docker levantado):
-    Get-Content scripts\\configurar_base_prueba.py | docker compose exec -T odoo python odoo-bin shell -c /etc/odoo/odoo.conf -d parcial4 --no-http
+    Get-Content -Encoding UTF8 scripts\\configurar_base_prueba.py | docker compose exec -T odoo python odoo-bin shell -c /etc/odoo/odoo.conf -d parcial4 --no-http
 
 Todos los datos son FICTICIOS. El usuario/clave SOL son los públicos de prueba que SUNAT publica
 para su ambiente Beta (MODDATOS / moddatos); nunca pongas aquí credenciales reales.
@@ -34,14 +34,29 @@ it_dni = env.ref("l10n_pe.it_DNI")
 
 
 def paso(msg):
-    print("  ✔", msg)
+    print("  \u2714", msg)
+
+
+def escribir(rec, vals):
+    """Escribe solo los campos que cambian. Así el script se puede repetir aunque ya existan
+    facturas: Odoo no deja "tocar" ciertos campos (p. ej. "Use Documents?" de un diario con
+    facturas validadas) aunque el valor sea el mismo."""
+    cambios = {}
+    for campo, valor in vals.items():
+        actual = rec[campo]
+        if hasattr(actual, "_name"):  # campo relacional: comparar por id
+            actual = actual.id
+        if actual != valor:
+            cambios[campo] = valor
+    if cambios:
+        rec.write(cambios)
 
 
 def cuenta(code):
     acc = env["account.account"].search(
         [("code", "=", code), ("company_ids", "in", company.id)], limit=1)
     if not acc:
-        raise SystemExit("No existe la cuenta %s: ¿la base tiene el plan contable de Perú?" % code)
+        raise SystemExit("No existe la cuenta %s: \u00bfla base tiene el plan contable de Per\u00fa?" % code)
     return acc
 
 
@@ -50,7 +65,7 @@ def partner(name, vat, id_type, **extra):
     vals = dict(name=name, vat=vat, country_id=peru.id,
                 l10n_latam_identification_type_id=id_type.id, **extra)
     if p:
-        p.write(vals)
+        escribir(p, vals)
     else:
         p = env["res.partner"].create(vals)
     return p
@@ -59,13 +74,45 @@ def partner(name, vat, id_type, **extra):
 print("Configurando la base '%s'..." % env.cr.dbname)
 
 # ----------------------------------------------------------------------
+# Reparar tildes dañadas por versiones anteriores de este script (hallazgo H-1):
+# PowerShell 5 leía el archivo como Windows-1252 y "Costeño" quedaba "CosteÃ±o".
+# Este archivo ya no tiene tildes en sus cadenas (usa \u00f1, etc.), así que no vuelve a pasar.
+# ----------------------------------------------------------------------
+def _reparar(texto):
+    try:
+        return texto.encode("cp1252").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return texto
+
+
+reparados = 0
+for modelo, campos in [("product.template", ["name"]), ("res.partner", ["name", "street", "city"]),
+                       ("res.bank", ["name"])]:
+    # La dirección de la empresa vive en su contacto (res.partner), que ya se revisa arriba.
+    for campo in campos:
+        if not env[modelo]._fields[campo].store:
+            continue
+        for rec in env[modelo].with_context(active_test=False).search([(campo, "ilike", "\u00c3")]):
+            # los campos traducibles (nombre del producto) guardan un valor por idioma
+            idiomas = [code for code, _name in env["res.lang"].get_installed()] \
+                if rec._fields[campo].translate else [env.lang]
+            for idioma in idiomas:
+                r = rec.with_context(lang=idioma)
+                nuevo = _reparar(r[campo] or "")
+                if nuevo != (r[campo] or ""):
+                    r[campo] = nuevo
+                    reparados += 1
+if reparados:
+    paso("Tildes reparadas en %d campos (hallazgo H-1)" % reparados)
+
+# ----------------------------------------------------------------------
 # 1. Empresa
 # ----------------------------------------------------------------------
 company.write({
     "name": RAZON_SOCIAL,
     "country_id": peru.id,
     "street": "Av. Universitaria Km 1.5",
-    "city": "Tingo María",
+    "city": "Tingo Mar\u00eda",
     "zip": "10131",
 })
 company.partner_id.write({
@@ -73,7 +120,7 @@ company.partner_id.write({
     "l10n_latam_identification_type_id": it_ruc.id,
     "company_type": "company",
 })
-assert company.currency_id == pen, "La moneda de la empresa debería ser PEN"
+assert company.currency_id == pen, "La moneda de la empresa deber\u00eda ser PEN"
 paso("Empresa: %s, RUC %s, moneda %s" % (company.name, RUC_EMPRESA, company.currency_id.name))
 
 # ----------------------------------------------------------------------
@@ -82,7 +129,7 @@ paso("Empresa: %s, RUC %s, moneda %s" % (company.name, RUC_EMPRESA, company.curr
 Journal = env["account.journal"]
 facturas = Journal.search([("type", "=", "sale"), ("code", "=", "INV"),
                            ("company_id", "=", company.id)], limit=1)
-facturas.write({"name": "Facturas", "l10n_latam_use_documents": True, "l10n_pe_edi_series": "F001"})
+escribir(facturas, {"name": "Facturas", "l10n_latam_use_documents": True, "l10n_pe_edi_series": "F001"})
 boletas = Journal.search([("type", "=", "sale"), ("l10n_pe_edi_series", "=", "B001"),
                           ("company_id", "=", company.id)], limit=1)
 if not boletas:
@@ -119,14 +166,14 @@ if os.path.exists(CERT_PATH):
     company.l10n_pe_edi_certificate_id = cert
     paso("Certificado: %s (estado: %s, vence %s)" % (cert.subject_cn, cert.state, cert.date_end))
 else:
-    print("  ✘ No se encontró %s: ejecuta antes scripts/generar_certificado_prueba.py" % CERT_PATH)
+    print("  \u2718 No se encontr\u00f3 %s: ejecuta antes scripts/generar_certificado_prueba.py" % CERT_PATH)
 paso("SUNAT: ambiente Beta, usuario SOL %s" % SOL_USER)
 
 # ----------------------------------------------------------------------
 # 4. Contabilidad Perú (l10n_pe_accounting_pro)
 # ----------------------------------------------------------------------
-banco_nacion = env["res.bank"].search([("name", "ilike", "nación")], limit=1) \
-    or env["res.bank"].create({"name": "Banco de la Nación"})
+banco_nacion = env["res.bank"].search([("name", "ilike", "naci\u00f3n")], limit=1) \
+    or env["res.bank"].create({"name": "Banco de la Naci\u00f3n"})
 cta_detraccion = env["res.partner.bank"].search(
     [("partner_id", "=", company.partner_id.id), ("bank_id", "=", banco_nacion.id)], limit=1) \
     or env["res.partner.bank"].create({
@@ -152,7 +199,7 @@ company.write({
     "l10n_pe_perception_payable_account_id": cuenta("4011300").id,
     "l10n_pe_perception_receivable_account_id": cuenta("4011300").id,
 })
-paso("Contabilidad Perú: régimen general, IR 29.5 %, cuentas 40114 (retenciones) y 40113 (percepciones)")
+paso("Contabilidad Per\u00fa: r\u00e9gimen general, IR 29.5 %, cuentas 40114 (retenciones) y 40113 (percepciones)")
 paso("Cuenta de detracciones: %s %s" % (banco_nacion.name, cta_detraccion.acc_number))
 
 # Grupos: el administrador usa los 3 addons y la contabilidad completa
@@ -195,13 +242,13 @@ def producto(name, **vals):
     return p
 
 
-producto("Arroz Costeño 5kg", type="consu", list_price=29.50, standard_price=20.0,
+producto("Arroz Coste\u00f1o 5kg", type="consu", list_price=29.50, standard_price=20.0,
          available_in_pos=True)
 cat_037 = env.ref("l10n_pe_accounting_pro.detraction_cat_037", raise_if_not_found=False) \
     or env["l10n_pe_accounting.detraction.category"].search([("code", "=", "037")], limit=1)
 producto("Servicio de mantenimiento", type="service", list_price=1500.0, standard_price=1000.0,
          l10n_pe_detraction_category_id=cat_037.id)
-paso("Productos: 'Arroz Costeño 5kg' (IGV 18 %%) y 'Servicio de mantenimiento' (SPOT %s - %s %%)"
+paso("Productos: 'Arroz Coste\u00f1o 5kg' (IGV 18 %%) y 'Servicio de mantenimiento' (SPOT %s - %s %%)"
      % (cat_037.code, cat_037.percentage))
 
 # ----------------------------------------------------------------------
@@ -211,12 +258,12 @@ if "pos.config" in env:
     pos = env["pos.config"].search([("company_id", "=", company.id)], limit=1)
     if not pos:
         pos = env["pos.config"].create({"name": "Tienda Lima", "company_id": company.id})
-    pos.write({
+    escribir(pos, {
         "l10n_pe_edi_factura_journal_id": facturas.id,
         "l10n_pe_edi_boleta_journal_id": boletas.id,
         "l10n_pe_edi_default_partner_id": publico.id,
     })
-    paso("Punto de Venta '%s': factura F001, boleta B001, cliente genérico %s" % (pos.name, publico.name))
+    paso("Punto de Venta '%s': factura F001, boleta B001, cliente gen\u00e9rico %s" % (pos.name, publico.name))
 
 env.cr.commit()
 print("Listo. Entra a http://localhost:8069 con admin / admin.")

@@ -4,7 +4,7 @@ Sirve para probar la firma del XML en pe_edi_sunat sin un certificado real.
 NO sirve para producción: SUNAT exige un certificado emitido por una entidad autorizada.
 
 Uso (desde la carpeta parcial4-odoo, con Docker levantado):
-    Get-Content scripts\\generar_certificado_prueba.py | docker compose exec -T odoo python -
+    Get-Content -Encoding UTF8 scripts\\generar_certificado_prueba.py | docker compose exec -T odoo python -
     docker compose cp odoo:/var/lib/odoo/certificado_prueba.pfx .\\certificado_prueba.pfx
 
 Contraseña del .pfx: 123456
@@ -46,4 +46,4 @@ pfx = pkcs12.serialize_key_and_certificates(
 )
 with open(SALIDA, "wb") as f:
     f.write(pfx)
-print("Certificado de prueba creado en", SALIDA, "- contraseña:", PASSWORD.decode())
+print("Certificado de prueba creado en", SALIDA, "- contrase\u00f1a:", PASSWORD.decode())

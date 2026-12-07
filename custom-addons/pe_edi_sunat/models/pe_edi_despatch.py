@@ -75,7 +75,8 @@ class PeEdiDespatch(models.Model):
         self.ensure_one()
         if not self.line_ids:
             raise UserError(self.env._("Agrega al menos una línea de mercadería."))
-        certificate = self.company_id.l10n_pe_edi_certificate_id
+        # sudo(): la contraseña del .pfx solo la lee el grupo administrador
+        certificate = self.company_id.l10n_pe_edi_certificate_id.sudo()
         if not certificate:
             raise UserError(self.env._("Configura un certificado digital para la empresa."))
         if not self.correlativo:
@@ -125,7 +126,9 @@ class PeEdiDespatch(models.Model):
         self.ensure_one()
         if not self.xml_file:
             self._generate_xml()
-        company = self.company_id
+        # sudo(): las credenciales solo las lee el grupo administrador (groups en el campo);
+        # el usuario de facturación puede emitir sin poder leerlas por RPC.
+        company = self.company_id.sudo()
         if not (company.l10n_pe_edi_gre_client_id and company.l10n_pe_edi_gre_client_secret):
             raise UserError(self.env._(
                 "Configura Client ID/Secret de GRE en Contabilidad > Configuración > Facturación "
@@ -170,7 +173,7 @@ class PeEdiDespatch(models.Model):
         self.ensure_one()
         if not self.ticket:
             raise UserError(self.env._("Esta guía todavía no tiene un ticket de SUNAT."))
-        company = self.company_id
+        company = self.company_id.sudo()  # credenciales GRE/SOL (ver _send)
         ruc = company.l10n_pe_edi_get_ruc()
         try:
             token = sunat_gre_client.get_access_token(

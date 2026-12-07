@@ -19,6 +19,10 @@
                        decoration-danger="l10n_pe_edi_state in ('rejected', 'error')"
                        decoration-info="l10n_pe_edi_state == 'to_send'"/>
             </xpath>
+            <!-- Un comprobante aceptado por SUNAT no vuelve a borrador (también bloqueado en Python) -->
+            <xpath expr="//button[@name='button_draft']" position="attributes">
+                <attribute name="invisible" add="l10n_pe_edi_state == 'accepted'" separator=" or "/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="SUNAT" name="pe_edi_sunat" invisible="not l10n_pe_edi_is_required">
                     <group>

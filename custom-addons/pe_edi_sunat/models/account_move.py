@@ -60,6 +60,19 @@ class AccountMove(models.Model):
                 and move.l10n_latam_document_type_id.code in PE_DOC_CODES
             )
 
+    def _compute_l10n_latam_document_type(self):
+        # Odoo elige el primer tipo disponible (a veces (03) Boleta aunque el diario sea de facturas).
+        # En Perú la serie manda: F### -> (01) Factura, B### -> (03) Boleta.
+        super()._compute_l10n_latam_document_type()
+        for move in self.filtered(lambda m: m.state == 'draft' and m.move_type == 'out_invoice'
+                                  and m.company_id.account_fiscal_country_id.code == 'PE'
+                                  and m.journal_id.l10n_latam_use_documents
+                                  and m.journal_id.l10n_pe_edi_series):
+            code = {'F': '01', 'B': '03'}.get(move.journal_id.l10n_pe_edi_series[:1].upper())
+            doc_type = move.l10n_latam_available_document_type_ids._origin.filtered(lambda d: d.code == code)[:1]
+            if doc_type and move.l10n_latam_document_type_id != doc_type:
+                move.l10n_latam_document_type_id = doc_type
+
     def _get_starting_sequence(self):
         # Make Odoo's own sequence produce SUNAT's "SERIE-00000001" shape
         # directly, by using the journal's registered 4-character series as
@@ -85,6 +98,16 @@ class AccountMove(models.Model):
     # ------------------------------------------------------------------
     # XML generation + signature
     # ------------------------------------------------------------------
+    def button_draft(self):
+        # SUNAT: un comprobante ACEPTADO ya no puede modificarse ni anularse volviéndolo a borrador;
+        # se corrige con una nota de crédito (o se da de baja). button_cancel también pasa por aquí.
+        for move in self:
+            if move.l10n_pe_edi_is_required and move.l10n_pe_edi_state == 'accepted':
+                raise UserError(self.env._(
+                    "El comprobante %s ya fue aceptado por SUNAT y no puede volver a borrador ni "
+                    "cancelarse. Emite una nota de crédito para corregirlo o anularlo.") % move.name)
+        return super().button_draft()
+
     def action_l10n_pe_edi_generate_xml(self):
         for move in self:
             move._l10n_pe_edi_generate_and_sign()
@@ -96,7 +119,8 @@ class AccountMove(models.Model):
             raise UserError(self.env._("Este comprobante no requiere Facturación Electrónica SUNAT."))
         if self.state != 'posted':
             raise UserError(self.env._("Valida (publica) el comprobante antes de generar el XML."))
-        certificate = self.company_id.l10n_pe_edi_certificate_id
+        # sudo(): la contraseña del .pfx solo la lee el grupo administrador (ver pe_edi_certificate.py)
+        certificate = self.company_id.l10n_pe_edi_certificate_id.sudo()
         if not certificate:
             raise UserError(self.env._(
                 "Configura y valida un certificado digital en Contabilidad > Configuración > "
@@ -166,7 +190,9 @@ class AccountMove(models.Model):
         self.ensure_one()
         if not self.l10n_pe_edi_xml_file:
             raise UserError(self.env._("Genera y firma el XML antes de enviarlo."))
-        company = self.company_id
+        # sudo(): las credenciales solo las lee el grupo administrador (groups en el campo);
+        # el usuario de facturación puede emitir sin poder leerlas por RPC.
+        company = self.company_id.sudo()
         if not company.l10n_pe_edi_sol_user or not company.l10n_pe_edi_sol_password:
             raise UserError(self.env._(
                 "Configura el usuario y clave SOL en Contabilidad > Configuración > Facturación "
